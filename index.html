@@ -1,3601 +1,790 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SE Master Quiz - Ôn tập Kỹ nghệ Phần mềm (Ian Sommerville 10th Ed.)</title>
-    <style>
-        /* =========================================================
-           1. DESIGN TOKENS & THEME (LIGHT / DARK)
-           ========================================================= */
-        :root {
-            --bg: #f4f6fb;
-            --surface: #ffffff;
-            --surface-2: #f8fafc;
-            --text: #0f172a;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --primary: #4f46e5;
-            --primary-hover: #4338ca;
-            --primary-soft: #eef2ff;
-            --accent: #7c3aed;
-            --success: #10b981;
-            --success-soft: #ecfdf5;
-            --danger: #ef4444;
-            --danger-soft: #fef2f2;
-            --warning: #f59e0b;
-            --warning-soft: #fffbeb;
-            --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
-            --radius: 18px;
-        }
-
-        [data-theme="dark"] {
-            --bg: #0b1120;
-            --surface: #111827;
-            --surface-2: #1e293b;
-            --text: #f1f5f9;
-            --text-muted: #94a3b8;
-            --border: #334155;
-            --primary: #6366f1;
-            --primary-hover: #818cf8;
-            --primary-soft: rgba(99, 102, 241, 0.16);
-            --accent: #a78bfa;
-            --success: #34d399;
-            --success-soft: rgba(16, 185, 129, 0.14);
-            --danger: #f87171;
-            --danger-soft: rgba(239, 68, 68, 0.14);
-            --warning: #fbbf24;
-            --warning-soft: rgba(245, 158, 11, 0.14);
-            --shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.5);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            line-height: 1.5;
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        /* =========================================================
-           2. HEADER / NAVBAR
-           ========================================================= */
-        .navbar {
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-            backdrop-filter: blur(10px);
-        }
-
-        .nav-inner {
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 0.75rem 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 0.7rem;
-            cursor: pointer;
-            background: none;
-            border: none;
-            color: inherit;
-            text-align: left;
-            padding: 0.2rem;
-        }
-
-        .brand-logo {
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--primary), var(--accent));
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 1rem;
-            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
-            flex-shrink: 0;
-        }
-
-        .brand-title {
-            font-size: 1.05rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-        }
-
-        .brand-sub {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-
-        /* =========================================================
-           3. BUTTONS & CONTROLS
-           ========================================================= */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.45rem;
-            padding: 0.6rem 1rem;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--text);
-            font-size: 0.875rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-            font-family: inherit;
-        }
-
-        .btn:hover:not(:disabled) {
-            background: var(--surface-2);
-            border-color: var(--primary);
-        }
-
-        .btn:active:not(:disabled) {
-            transform: scale(0.98);
-        }
-
-        .btn:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary), var(--accent));
-            color: #fff;
-            border: none;
-            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
-        }
-
-        .btn-primary:hover:not(:disabled) {
-            background: linear-gradient(135deg, var(--primary-hover), var(--accent));
-            opacity: 0.96;
-        }
-
-        .btn-danger {
-            background: var(--danger-soft);
-            color: var(--danger);
-            border-color: transparent;
-        }
-
-        .btn-danger:hover:not(:disabled) {
-            border-color: var(--danger);
-        }
-
-        .btn-icon {
-            width: 40px;
-            height: 40px;
-            padding: 0;
-            font-size: 1.05rem;
-        }
-
-        .btn-sm {
-            padding: 0.42rem 0.75rem;
-            font-size: 0.78rem;
-            border-radius: 10px;
-        }
-
-        /* =========================================================
-           4. LAYOUT & HERO
-           ========================================================= */
-        .container {
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 1.5rem 1rem 3rem;
-        }
-
-        .hero {
-            background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 60%, #7c3aed 100%);
-            color: #fff;
-            border-radius: 26px;
-            padding: 2rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1.5rem;
-            flex-wrap: wrap;
-            box-shadow: 0 18px 40px -16px rgba(79, 70, 229, 0.5);
-            margin-bottom: 2rem;
-        }
-
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            padding: 0.3rem 0.75rem;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.18);
-            font-size: 0.75rem;
-            font-weight: 700;
-            margin-bottom: 0.75rem;
-        }
-
-        .hero h1 {
-            font-size: clamp(1.5rem, 3vw, 2.25rem);
-            font-weight: 800;
-            line-height: 1.2;
-            margin-bottom: 0.6rem;
-        }
-
-        .hero p {
-            max-width: 600px;
-            font-size: 0.94rem;
-            color: rgba(255, 255, 255, 0.9);
-        }
-
-        .hero-cta {
-            display: flex;
-            flex-direction: column;
-            gap: 0.6rem;
-            min-width: 240px;
-        }
-
-        .hero-btn {
-            background: #fff;
-            color: #4338ca;
-            border: none;
-            padding: 0.85rem 1.4rem;
-            border-radius: 14px;
-            font-size: 0.95rem;
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
-            transition: transform 0.12s ease;
-        }
-
-        .hero-btn:hover {
-            transform: translateY(-1px);
-        }
-
-        .hero-stats {
-            font-size: 0.78rem;
-            color: rgba(255, 255, 255, 0.88);
-            text-align: center;
-            font-weight: 600;
-        }
-
-        .section-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            margin-bottom: 1rem;
-            flex-wrap: wrap;
-        }
-
-        .section-title {
-            font-size: 1.15rem;
-            font-weight: 800;
-        }
-
-        .section-meta {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-
-        /* =========================================================
-           5. CARDS GRID (TOPICS & CUSTOM DECKS)
-           ========================================================= */
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 1.25rem;
-            box-shadow: var(--shadow);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: transform 0.15s ease, border-color 0.15s ease;
-        }
-
-        .card.clickable {
-            cursor: pointer;
-        }
-
-        .card.clickable:hover {
-            transform: translateY(-2px);
-            border-color: var(--primary);
-        }
-
-        .card-top {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 0.75rem;
-            margin-bottom: 0.85rem;
-        }
-
-        .card-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 13px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.25rem;
-            background: var(--primary-soft);
-            color: var(--primary);
-            flex-shrink: 0;
-        }
-
-        .pill {
-            padding: 0.25rem 0.65rem;
-            border-radius: 999px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            background: var(--surface-2);
-            color: var(--text-muted);
-            border: 1px solid var(--border);
-        }
-
-        .pill-primary {
-            background: var(--primary-soft);
-            color: var(--primary);
-            border-color: transparent;
-        }
-
-        .pill-success {
-            background: var(--success-soft);
-            color: var(--success);
-            border-color: transparent;
-        }
-
-        .pill-danger {
-            background: var(--danger-soft);
-            color: var(--danger);
-            border-color: transparent;
-        }
-
-        .pill-warning {
-            background: var(--warning-soft);
-            color: var(--warning);
-            border-color: transparent;
-        }
-
-        .card h3 {
-            font-size: 1rem;
-            font-weight: 800;
-            margin-bottom: 0.4rem;
-        }
-
-        .card p {
-            font-size: 0.83rem;
-            color: var(--text-muted);
-            margin-bottom: 1rem;
-        }
-
-        .card-foot {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.5rem;
-            padding-top: 0.75rem;
-            border-top: 1px solid var(--border);
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-
-        /* =========================================================
-           6. QUIZ VIEW
-           ========================================================= */
-        .quiz-layout {
-            display: grid;
-            grid-template-columns: 1fr 280px;
-            gap: 1.25rem;
-            align-items: start;
-        }
-
-        @media (max-width: 900px) {
-            .quiz-layout {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .quiz-topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-        }
-
-        .timer-box {
-            padding: 0.45rem 0.9rem;
-            border-radius: 12px;
-            background: var(--warning-soft);
-            color: var(--warning);
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-            border: 1px solid rgba(245, 158, 11, 0.35);
-        }
-
-        .progress-track {
-            width: 100%;
-            height: 8px;
-            background: var(--border);
-            border-radius: 999px;
-            overflow: hidden;
-            margin-bottom: 1rem;
-        }
-
-        .progress-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, var(--primary), var(--accent));
-            transition: width 0.25s ease;
-        }
-
-        .question-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 22px;
-            padding: 1.5rem;
-            box-shadow: var(--shadow);
-        }
-
-        .question-meta {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-        }
-
-        .question-text {
-            font-size: clamp(1rem, 2vw, 1.18rem);
-            font-weight: 700;
-            line-height: 1.5;
-            margin-bottom: 1.25rem;
-        }
-
-        .options {
-            display: flex;
-            flex-direction: column;
-            gap: 0.7rem;
-        }
-
-        .option-btn {
-            width: 100%;
-            text-align: left;
-            display: flex;
-            align-items: flex-start;
-            gap: 0.85rem;
-            padding: 0.9rem 1rem;
-            border-radius: 14px;
-            border: 2px solid var(--border);
-            background: var(--surface);
-            color: var(--text);
-            cursor: pointer;
-            font-size: 0.93rem;
-            font-weight: 500;
-            font-family: inherit;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
-        }
-
-        .option-btn:hover {
-            border-color: var(--primary);
-            background: var(--surface-2);
-        }
-
-        .option-btn.selected {
-            border-color: var(--primary);
-            background: var(--primary-soft);
-        }
-
-        .option-btn.correct {
-            border-color: var(--success);
-            background: var(--success-soft);
-        }
-
-        .option-btn.wrong {
-            border-color: var(--danger);
-            background: var(--danger-soft);
-        }
-
-        .option-key {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            background: var(--surface-2);
-            color: var(--text-muted);
-            font-weight: 800;
-            font-size: 0.8rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .option-btn.selected .option-key {
-            background: var(--primary);
-            color: #fff;
-        }
-
-        .option-btn.correct .option-key {
-            background: var(--success);
-            color: #fff;
-        }
-
-        .option-btn.wrong .option-key {
-            background: var(--danger);
-            color: #fff;
-        }
-
-        .explanation-box {
-            margin-top: 1.15rem;
-            padding: 1rem;
-            border-radius: 14px;
-            background: var(--primary-soft);
-            border: 1px solid rgba(99, 102, 241, 0.25);
-            font-size: 0.88rem;
-        }
-
-        .explanation-box strong {
-            color: var(--primary);
-        }
-
-        .quiz-nav-actions {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            margin-top: 1.25rem;
-            flex-wrap: wrap;
-        }
-
-        .nav-panel {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 22px;
-            padding: 1.15rem;
-            box-shadow: var(--shadow);
-        }
-
-        .nav-grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 0.45rem;
-            margin: 0.85rem 0 1rem;
-        }
-
-        .nav-dot {
-            height: 36px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            background: var(--surface-2);
-            color: var(--text-muted);
-            font-size: 0.78rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .nav-dot.current {
-            outline: 2px solid var(--primary);
-            outline-offset: 1px;
-        }
-
-        .nav-dot.answered {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--primary);
-        }
-
-        .nav-dot.correct {
-            background: var(--success);
-            color: #fff;
-            border-color: var(--success);
-        }
-
-        .nav-dot.wrong {
-            background: var(--danger);
-            color: #fff;
-            border-color: var(--danger);
-        }
-
-        .nav-dot.flagged {
-            background: var(--warning);
-            color: #0f172a;
-            border-color: var(--warning);
-        }
-
-        /* =========================================================
-           7. RESULTS VIEW
-           ========================================================= */
-        .result-summary {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 2rem;
-            box-shadow: var(--shadow);
-            display: flex;
-            align-items: center;
-            gap: 2rem;
-            flex-wrap: wrap;
-            margin-bottom: 1.5rem;
-        }
-
-        .score-badge {
-            width: 128px;
-            height: 128px;
-            border-radius: 50%;
-            background: var(--primary-soft);
-            border: 8px solid var(--primary);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .score-percent {
-            font-size: 1.9rem;
-            font-weight: 900;
-            line-height: 1;
-        }
-
-        .score-fraction {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            font-weight: 700;
-            margin-top: 0.25rem;
-        }
-
-        .breakdown-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            gap: 0.85rem;
-            margin-top: 1rem;
-        }
-
-        .bar-track {
-            width: 100%;
-            height: 8px;
-            border-radius: 999px;
-            background: var(--border);
-            overflow: hidden;
-            margin-top: 0.45rem;
-        }
-
-        .bar-fill {
-            height: 100%;
-            border-radius: 999px;
-        }
-
-        .review-item {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 1.1rem;
-            margin-bottom: 0.85rem;
-        }
-
-        .review-item.is-wrong {
-            border-color: rgba(239, 68, 68, 0.45);
-        }
-
-        .review-item.is-correct {
-            border-color: rgba(16, 185, 129, 0.45);
-        }
-
-        /* =========================================================
-           8. MODALS & FORMS
-           ========================================================= */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            background: rgba(15, 23, 42, 0.65);
-            backdrop-filter: blur(4px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1rem;
-        }
-
-        .modal {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            width: 100%;
-            max-width: 560px;
-            max-height: 90vh;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
-            overflow: hidden;
-        }
-
-        .modal.modal-lg {
-            max-width: 720px;
-        }
-
-        .modal-head {
-            padding: 1.15rem 1.4rem;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-        }
-
-        .modal-head h3 {
-            font-size: 1.08rem;
-            font-weight: 800;
-        }
-
-        .modal-body {
-            padding: 1.25rem 1.4rem;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .modal-foot {
-            padding: 1rem 1.4rem;
-            border-top: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 0.6rem;
-            flex-wrap: wrap;
-        }
-
-        .field-label {
-            display: block;
-            font-size: 0.76rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: var(--text-muted);
-            margin-bottom: 0.4rem;
-        }
-
-        .input, .select, .textarea {
-            width: 100%;
-            padding: 0.68rem 0.85rem;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            background: var(--surface-2);
-            color: var(--text);
-            font-size: 0.9rem;
-            font-family: inherit;
-        }
-
-        .input:focus, .select:focus, .textarea:focus {
-            outline: 2px solid var(--primary);
-            border-color: transparent;
-        }
-
-        .textarea {
-            resize: vertical;
-            min-height: 120px;
-        }
-
-        .choice-row {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 0.65rem;
-        }
-
-        .choice-row.cols-4 {
-            grid-template-columns: repeat(4, 1fr);
-        }
-
-        .choice-card {
-            padding: 0.75rem;
-            border-radius: 14px;
-            border: 2px solid var(--border);
-            background: var(--surface);
-            color: var(--text);
-            text-align: left;
-            cursor: pointer;
-            font-family: inherit;
-        }
-
-        .choice-card.active {
-            border-color: var(--primary);
-            background: var(--primary-soft);
-        }
-
-        .choice-card strong {
-            display: block;
-            font-size: 0.88rem;
-        }
-
-        .choice-card span {
-            font-size: 0.74rem;
-            color: var(--text-muted);
-        }
-
-        .dropzone {
-            border: 2px dashed var(--border);
-            border-radius: 16px;
-            padding: 1.35rem;
-            text-align: center;
-            background: var(--surface-2);
-            cursor: pointer;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
-        }
-
-        .dropzone:hover, .dropzone.dragover {
-            border-color: var(--primary);
-            background: var(--primary-soft);
-        }
-
-        .alert {
-            padding: 0.8rem 1rem;
-            border-radius: 12px;
-            font-size: 0.84rem;
-            font-weight: 500;
-        }
-
-        .alert-danger {
-            background: var(--danger-soft);
-            color: var(--danger);
-            border: 1px solid rgba(239, 68, 68, 0.3);
-        }
-
-        .alert-info {
-            background: var(--primary-soft);
-            color: var(--primary);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            display: flex;
-            align-items: center;
-            gap: 0.7rem;
-        }
-
-        .spinner {
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(99, 102, 241, 0.25);
-            border-top-color: var(--primary);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            flex-shrink: 0;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SE Master Quiz — Software Engineering</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select, textarea, input[type="text"], input[type="password"] {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border: none;
+    }
+    button.active { outline: 2px solid var(--accent); }
+    main { max-width: 960px; margin: 20px auto; padding: 0 16px 48px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .chapter-btn {
+      text-align: left;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .option {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      margin-top: 8px;
+      background: var(--panel-2);
+    }
+    .option.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .option.correct { border-color: var(--ok); background: rgba(34, 197, 94, 0.14); }
+    .option.wrong { border-color: var(--err); background: rgba(239, 68, 68, 0.14); }
+    .explain {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border-left: 4px solid var(--accent);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    textarea { width: 100%; min-height: 130px; resize: vertical; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
-    <!-- ================= NAVBAR ================= -->
-    <header class="navbar">
-        <div class="nav-inner">
-            <button type="button" class="brand" id="btnBrandHome">
-                <div class="brand-logo">SE</div>
-                <div>
-                    <div class="brand-title">SE Master Quiz</div>
-                    <div class="brand-sub">Ian Sommerville 10th Ed.</div>
-                </div>
-            </button>
-            <div class="nav-actions">
-                <select id="langSelect" class="select" style="width:auto;padding:0.52rem 0.75rem;font-size:0.84rem;font-weight:700;" aria-label="Language">
-                    <option value="vi">🇻🇳 Tiếng Việt</option>
-                    <option value="en">🇺🇸 English</option>
-                    <option value="ja">🇯🇵 日本語</option>
-                    <option value="ko">🇰🇷 한국어</option>
-                    <option value="zh">🇨🇳 中文</option>
-                </select>
-                <button type="button" class="btn btn-primary" id="btnOpenAi">✨ Nhập File / AI Tạo Đề</button>
-                <button type="button" class="btn" id="btnOpenHistory">🕘 Lịch sử</button>
-                <button type="button" class="btn btn-icon" id="btnThemeToggle" title="Đổi giao diện Sáng / Tối">🌙</button>
-            </div>
-        </div>
-    </header>
-
-    <main class="container">
-        <!-- ================= VIEW 1: HOME ================= -->
-        <section id="homeView">
-            <div class="hero">
-                <div>
-                    <div class="hero-badge" id="heroBadge">📚 Ngân hàng 55 câu hỏi + Tích hợp AI tạo đề</div>
-                    <h1 id="heroTitle">Ôn tập toàn diện môn<br>Kỹ nghệ Phần mềm</h1>
-                    <p id="heroDesc">Bám sát giáo trình Ian Sommerville (10th Ed.) và 5 chương trọng tâm: Giới thiệu & Kỹ sư SE, Quy trình phần mềm, Kỹ nghệ yêu cầu (RE, Use Case, Activity Diagram), Thiết kế phần mềm và Quản lý cấu hình (SCM).</p>
-                </div>
-                <div class="hero-cta">
-                    <button type="button" class="hero-btn" id="btnStartAll">▶ Làm bài tổng hợp tất cả</button>
-                    <div class="hero-stats" id="homeStatsText">Đã làm: 0 lượt • Cao nhất: --%</div>
-                </div>
-            </div>
-
-            <div class="section-head">
-                <h2 class="section-title" id="topicsSectionTitle">Chọn chủ đề ôn tập theo chương</h2>
-                <span class="section-meta" id="topicsSectionMeta">5 chuyên đề • 55 câu hỏi có sẵn</span>
-            </div>
-            <div class="grid" id="topicsGrid"></div>
-
-            <div id="customDecksSection" class="hidden">
-                <div class="section-head">
-                    <h2 class="section-title" id="customDecksTitle">Bộ đề của bạn (Tạo bằng AI / Nhập file)</h2>
-                    <button type="button" class="btn btn-sm" id="btnCreateMoreDeck">+ Tạo thêm</button>
-                </div>
-                <div class="grid" id="customDecksGrid"></div>
-            </div>
-        </section>
-
-        <!-- ================= VIEW 2: QUIZ ================= -->
-        <section id="quizView" class="hidden">
-            <div class="quiz-topbar">
-                <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-sm" id="btnExitQuiz">← Thoát</button>
-                    <div>
-                        <div style="font-weight:800;font-size:0.98rem;" id="quizTitle">Bài kiểm tra</div>
-                        <div style="font-size:0.75rem;color:var(--text-muted);" id="quizModeLabel">Chế độ Luyện tập</div>
-                    </div>
-                </div>
-                <div style="display:flex;align-items:center;gap:0.6rem;">
-                    <div id="timerBox" class="timer-box hidden">⏱ <span id="timerDisplay">00:00</span></div>
-                    <button type="button" class="btn btn-primary btn-sm" id="btnTopSubmit">Nộp bài</button>
-                </div>
-            </div>
-
-            <div class="progress-track">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
-
-            <div class="quiz-layout">
-                <div class="question-card">
-                    <div class="question-meta">
-                        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-                            <span class="pill pill-primary" id="questionChapterBadge">Chương</span>
-                            <span class="section-meta" id="questionProgressText">Câu 1 / 10</span>
-                        </div>
-                        <button type="button" class="btn btn-sm" id="btnFlagQuestion">🚩 Đánh dấu</button>
-                    </div>
-
-                    <div class="question-text" id="questionText">Nội dung câu hỏi</div>
-                    <div class="options" id="optionsContainer"></div>
-
-                    <div class="explanation-box hidden" id="explanationBox">
-                        <strong id="explanationLabel">💡 Giải thích:</strong>
-                        <span id="explanationText"></span>
-                    </div>
-
-                    <div class="quiz-nav-actions">
-                        <button type="button" class="btn" id="btnPrevQuestion">← Câu trước</button>
-                        <span class="section-meta" id="answeredCountText">Đã trả lời: 0/0</span>
-                        <button type="button" class="btn btn-primary" id="btnNextQuestion">Câu tiếp →</button>
-                    </div>
-                </div>
-
-                <aside class="nav-panel">
-                    <div style="font-weight:800;font-size:0.9rem;" id="navPanelTitle">Danh sách câu hỏi</div>
-                    <div class="nav-grid" id="navigatorGrid"></div>
-                    <div style="font-size:0.74rem;color:var(--text-muted);display:flex;flex-direction:column;gap:0.3rem;" id="navLegend">
-                        <span>• Xanh dương: Đã chọn (Thi thử)</span>
-                        <span>• Xanh lá / Đỏ: Đúng / Sai (Luyện tập)</span>
-                        <span>• Vàng: Đã đánh dấu xem lại</span>
-                    </div>
-                </aside>
-            </div>
-        </section>
-
-        <!-- ================= VIEW 3: RESULTS ================= -->
-        <section id="resultView" class="hidden">
-            <div class="result-summary">
-                <div class="score-badge">
-                    <div class="score-percent" id="resultPercent">0%</div>
-                    <div class="score-fraction" id="resultFraction">0 / 0</div>
-                </div>
-                <div style="flex:1;min-width:240px;">
-                    <span class="pill pill-primary" style="display:inline-block;margin-bottom:0.5rem;" id="resultBadge">Kết quả bài làm</span>
-                    <h2 style="font-size:1.55rem;font-weight:900;margin-bottom:0.35rem;" id="resultHeadline">Hoàn thành!</h2>
-                    <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;" id="resultSub">Xem phân tích điểm theo từng chương và lọc lại các câu làm sai bên dưới.</p>
-                    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-primary" id="btnRetryQuiz">↻ Làm lại bài này</button>
-                        <button type="button" class="btn" id="btnResultHome">⌂ Về trang chủ</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card" style="margin-bottom:1.5rem;">
-                <h3 style="margin-bottom:0.25rem;" id="breakdownTitle">Phân tích theo chương (Điểm yếu)</h3>
-                <p style="margin-bottom:0;" id="breakdownDesc">Các chương có tỷ lệ đúng dưới 60% nên được ưu tiên ôn tập lại.</p>
-                <div class="breakdown-grid" id="chapterBreakdown"></div>
-            </div>
-
-            <div class="section-head">
-                <h2 class="section-title" id="reviewSectionTitle">Xem lại đáp án chi tiết</h2>
-                <div style="display:flex;gap:0.4rem;">
-                    <button type="button" class="btn btn-sm" id="btnFilterAll">Tất cả</button>
-                    <button type="button" class="btn btn-sm" id="btnFilterWrong">Câu sai</button>
-                    <button type="button" class="btn btn-sm" id="btnFilterCorrect">Câu đúng</button>
-                </div>
-            </div>
-            <div id="reviewList"></div>
-        </section>
-    </main>
-
-    <!-- ================= MODAL: CONFIG QUIZ ================= -->
-    <div id="configModal" class="modal-backdrop hidden">
-        <div class="modal">
-            <div class="modal-head">
-                <h3 id="configModalTitle">Thiết lập bài làm</h3>
-                <button type="button" class="btn btn-icon btn-sm" data-close="configModal">✕</button>
-            </div>
-            <div class="modal-body">
-                <div>
-                    <div class="field-label" id="configTopicLabelHeading">Chủ đề đã chọn</div>
-                    <div id="configTopicLabel" style="font-weight:700;font-size:0.95rem;">Tổng hợp</div>
-                </div>
-
-                <div>
-                    <div class="field-label" id="configModeHeading">Chế độ làm bài</div>
-                    <div class="choice-row">
-                        <button type="button" class="choice-card active" id="modePracticeBtn">
-                            <strong id="modePracticeTitle">Luyện tập</strong>
-                            <span id="modePracticeDesc">Hiện đáp án & giải thích ngay</span>
-                        </button>
-                        <button type="button" class="choice-card" id="modeExamBtn">
-                            <strong id="modeExamTitle">Thi thử</strong>
-                            <span id="modeExamDesc">Có đồng hồ đếm ngược, chấm khi nộp</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div>
-                    <div class="field-label" id="configCountHeading">Số lượng câu hỏi</div>
-                    <div class="choice-row cols-4">
-                        <button type="button" class="btn btn-sm count-btn" data-count="10">10</button>
-                        <button type="button" class="btn btn-sm count-btn active" data-count="20">20</button>
-                        <button type="button" class="btn btn-sm count-btn" data-count="30">30</button>
-                        <button type="button" class="btn btn-sm count-btn" data-count="all">All</button>
-                    </div>
-                </div>
-
-                <div style="display:flex;gap:1.25rem;flex-wrap:wrap;font-size:0.86rem;font-weight:600;">
-                    <label style="display:flex;align-items:center;gap:0.45rem;cursor:pointer;">
-                        <input type="checkbox" id="shuffleQuestions" checked> <span id="shuffleQuestionsLabel">Trộn câu hỏi</span>
-                    </label>
-                    <label style="display:flex;align-items:center;gap:0.45rem;cursor:pointer;">
-                        <input type="checkbox" id="shuffleOptions" checked> <span id="shuffleOptionsLabel">Trộn đáp án A/B/C/D</span>
-                    </label>
-                </div>
-            </div>
-            <div class="modal-foot">
-                <button type="button" class="btn" data-close="configModal" id="btnConfigCancel">Hủy</button>
-                <button type="button" class="btn btn-primary" id="btnConfirmStartQuiz">▶ Bắt đầu làm bài</button>
-            </div>
-        </div>
+  <header>
+    <div class="brand">SE Master Quiz</div>
+    <div class="toolbar">
+      <select id="langSelect" aria-label="Language">
+        <option value="vi">Tiếng Việt</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="zh">中文</option>
+      </select>
+      <button id="themeBtn" type="button">Theme</button>
+      <button id="historyBtn" type="button">History</button>
+      <button id="importBtn" class="primary" type="button">Import / AI</button>
     </div>
+  </header>
 
-    <!-- ================= MODAL: AI GENERATOR & FILE IMPORT ================= -->
-    <div id="aiModal" class="modal-backdrop hidden">
-        <div class="modal modal-lg">
-            <div class="modal-head">
-                <div>
-                    <h3 id="aiModalTitle">✨ Nhập File / AI Tạo Đề</h3>
-                    <div style="font-size:0.76rem;color:var(--text-muted);" id="aiModalSub">Hỗ trợ Word (.docx), .txt, .md hoặc dán văn bản trực tiếp</div>
-                </div>
-                <button type="button" class="btn btn-icon btn-sm" data-close="aiModal">✕</button>
-            </div>
-            <div class="modal-body">
-                <div class="choice-row">
-                    <div>
-                        <label class="field-label" for="aiDeckTitle" id="aiDeckTitleLabel">Tên bộ đề</label>
-                        <input type="text" id="aiDeckTitle" class="input" placeholder="VD: Đề cương giữa kỳ Kỹ nghệ phần mềm...">
-                    </div>
-                    <div>
-                        <label class="field-label" for="aiOutputLang" id="aiOutputLangLabel">Ngôn ngữ đầu ra (AI)</label>
-                        <select id="aiOutputLang" class="select">
-                            <option value="auto">🌐 Tự động (theo tài liệu)</option>
-                            <option value="vi">🇻🇳 Tiếng Việt</option>
-                            <option value="en">🇺🇸 English</option>
-                            <option value="ja">🇯🇵 日本語</option>
-                            <option value="ko">🇰🇷 한국어</option>
-                            <option value="zh">🇨🇳 中文</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div>
-                    <div class="field-label" id="aiModeLabel">Chế độ xử lý AI</div>
-                    <div class="choice-row">
-                        <button type="button" class="choice-card active" id="aiModeGenBtn">
-                            <strong id="aiModeGenTitle">Tạo câu hỏi mới từ tài liệu</strong>
-                            <span id="aiModeGenDesc">Đưa bài giảng/ghi chú, AI tự soạn câu hỏi, đáp án & giải thích.</span>
-                        </button>
-                        <button type="button" class="choice-card" id="aiModeParseBtn">
-                            <strong id="aiModeParseTitle">Bóc tách đề trắc nghiệm có sẵn</strong>
-                            <span id="aiModeParseDesc">Đưa file Word/văn bản đề thi, AI tự tách A/B/C/D & đáp án.</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="choice-row" id="aiGenOptions">
-                    <div>
-                        <label class="field-label" for="aiQuestionCount" id="aiCountLabel">Số lượng câu</label>
-                        <select id="aiQuestionCount" class="select">
-                            <option value="5">5</option>
-                            <option value="10" selected>10</option>
-                            <option value="15">15</option>
-                            <option value="20">20</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="field-label" for="aiDifficulty" id="aiDiffLabel">Độ khó</label>
-                        <select id="aiDifficulty" class="select">
-                            <option value="Easy">Easy</option>
-                            <option value="Medium" selected>Medium</option>
-                            <option value="Hard">Hard</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="dropzone" id="dropzone">
-                    <input type="file" id="fileInput" accept=".docx,.txt,.md" class="hidden">
-                    <div style="font-size:1.75rem;margin-bottom:0.25rem;">📄</div>
-                    <div style="font-weight:700;font-size:0.92rem;" id="dropzoneTitle">Nhấn để chọn hoặc kéo thả file vào đây</div>
-                    <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.2rem;" id="dropzoneSub">Hỗ trợ <strong>.docx</strong> (mammoth.js), <strong>.txt</strong>, <strong>.md</strong></div>
-                    <div id="uploadedFileName" class="hidden" style="margin-top:0.5rem;font-size:0.8rem;font-weight:700;color:var(--success);"></div>
-                </div>
-
-                <div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
-                        <label class="field-label" style="margin:0;" for="aiSourceText" id="aiPasteLabel">Hoặc dán nội dung trực tiếp</label>
-                        <span id="charCountLabel" style="font-size:0.74rem;color:var(--text-muted);">0</span>
-                    </div>
-                    <textarea id="aiSourceText" class="textarea" placeholder="Paste lecture notes or MCQ text here..."></textarea>
-                </div>
-
-                <div id="aiErrorBox" class="alert alert-danger hidden"></div>
-                <div id="aiLoadingBox" class="alert alert-info hidden">
-                    <div class="spinner"></div>
-                    <div>
-                        <div style="font-weight:800;" id="aiLoadingTitle">Gemini AI đang xử lý tài liệu...</div>
-                        <div style="font-size:0.78rem;opacity:0.85;" id="aiLoadingSub">Vui lòng chờ vài giây, bộ đề sẽ tự động lưu vào "Bộ đề của bạn".</div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-foot">
-                <button type="button" class="btn" data-close="aiModal" id="btnAiClose">Đóng</button>
-                <button type="button" class="btn btn-primary" id="btnAiSubmit">✨ Tạo đề & Làm bài ngay</button>
-            </div>
+  <main>
+    <section id="homeView" class="card">
+      <div class="row">
+        <div>
+          <h1 id="homeTitle" style="margin:0 0 4px;font-size:1.4rem;"></h1>
+          <div id="homeSub" class="muted"></div>
         </div>
-    </div>
-
-    <!-- ================= MODAL: HISTORY ================= -->
-    <div id="historyModal" class="modal-backdrop hidden">
-        <div class="modal">
-            <div class="modal-head">
-                <h3 id="historyModalTitle">🕘 Lịch sử làm bài</h3>
-                <button type="button" class="btn btn-icon btn-sm" data-close="historyModal">✕</button>
-            </div>
-            <div class="modal-body" id="historyList"></div>
-            <div class="modal-foot" style="justify-content:space-between;">
-                <button type="button" class="btn btn-danger btn-sm" id="btnClearHistory">Xóa lịch sử</button>
-                <button type="button" class="btn" data-close="historyModal" id="btnHistoryClose">Đóng</button>
-            </div>
+        <div class="toolbar">
+          <button id="modePractice" class="active" type="button"></button>
+          <button id="modeExam" type="button"></button>
         </div>
-    </div>
+      </div>
 
-    <!-- ================= MODAL: CONFIRM ================= -->
-    <div id="confirmModal" class="modal-backdrop hidden">
-        <div class="modal" style="max-width:420px;">
-            <div class="modal-head">
-                <h3 id="confirmTitle">Xác nhận</h3>
-                <button type="button" class="btn btn-icon btn-sm" data-close="confirmModal">✕</button>
-            </div>
-            <div class="modal-body">
-                <p id="confirmDesc" style="font-size:0.92rem;color:var(--text-muted);"></p>
-            </div>
-            <div class="modal-foot">
-                <button type="button" class="btn" data-close="confirmModal" id="btnConfirmCancel">Hủy</button>
-                <button type="button" class="btn btn-primary" id="btnConfirmOk">Đồng ý</button>
-            </div>
+      <div id="chapterGrid" class="grid" style="margin-top:16px;"></div>
+
+      <div id="customDecksWrap" class="hidden" style="margin-top:18px;">
+        <h2 id="customTitle" style="font-size:1.05rem;margin:0 0 8px;"></h2>
+        <div id="customDecksList" class="grid"></div>
+      </div>
+    </section>
+
+    <section id="quizView" class="card hidden">
+      <div class="row">
+        <span id="quizProgress" class="badge"></span>
+        <span id="quizTimer" class="badge"></span>
+        <button id="backHomeBtn" type="button"></button>
+      </div>
+      <h2 id="questionText" style="margin:14px 0 8px;font-size:1.15rem;"></h2>
+      <div id="optionsBox"></div>
+      <div id="explainBox" class="explain hidden"></div>
+      <div class="row" style="margin-top:16px;">
+        <button id="prevBtn" type="button"></button>
+        <div class="toolbar">
+          <button id="nextBtn" type="button"></button>
+          <button id="submitBtn" class="primary" type="button"></button>
         </div>
+      </div>
+    </section>
+
+    <section id="resultView" class="card hidden">
+      <h2 id="resultTitle" style="margin-top:0;"></h2>
+      <p id="resultScore" style="font-size:1.2rem;font-weight:700;"></p>
+      <div id="reviewList"></div>
+      <div style="margin-top:16px;">
+        <button id="resultHomeBtn" class="primary" type="button"></button>
+      </div>
+    </section>
+  </main>
+
+  <div id="historyModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="row">
+        <h3 id="historyTitle" style="margin:0;"></h3>
+        <button data-close="historyModal" type="button">✕</button>
+      </div>
+      <div id="historyList" style="margin-top:12px;"></div>
     </div>
-
-    <script>
-        (function () {
-            'use strict';
-
-            // =========================================================
-            // 1. I18N DICTIONARY (vi, en, ja, ko, zh)
-            // =========================================================
-            const I18N = {
-                vi: {
-                    brandSub: 'Ian Sommerville 10th Ed.',
-                    openAi: '✨ Nhập File / AI Tạo Đề',
-                    openHistory: '🕘 Lịch sử',
-                    heroBadge: '📚 Ngân hàng 55 câu hỏi + Tích hợp AI tạo đề',
-                    heroTitle: 'Ôn tập toàn diện môn<br>Kỹ nghệ Phần mềm',
-                    heroDesc: 'Bám sát giáo trình Ian Sommerville (10th Ed.) và 5 chương trọng tâm: Giới thiệu & Kỹ sư SE, Quy trình phần mềm, Kỹ nghệ yêu cầu (RE, Use Case, Activity Diagram), Thiết kế phần mềm và Quản lý cấu hình (SCM).',
-                    startAll: '▶ Làm bài tổng hợp tất cả',
-                    homeStats: (n, best) => `Đã làm: ${n} lượt • Cao nhất: ${best}`,
-                    topicsTitle: 'Chọn chủ đề ôn tập theo chương',
-                    topicsMeta: '5 chuyên đề • 55 câu hỏi có sẵn',
-                    customDecksTitle: 'Bộ đề của bạn (Tạo bằng AI / Nhập file)',
-                    createMore: '+ Tạo thêm',
-                    aiDeckBadge: 'Bộ đề AI',
-                    deleteBtn: 'Xóa',
-                    questionsUnit: 'câu hỏi',
-                    bestScore: (b) => `Cao nhất: ${b}`,
-                    notAttempted: 'Chưa làm',
-                    allTopicsTitle: 'Tổng hợp tất cả các chương',
-                    exitQuiz: '← Thoát',
-                    modePractice: 'Chế độ Luyện tập',
-                    modeExam: 'Chế độ Thi thử',
-                    submitQuiz: 'Nộp bài',
-                    questionOf: (i, t) => `Câu ${i} / ${t}`,
-                    flag: '🏳 Đánh dấu',
-                    flagged: '🚩 Đã đánh dấu',
-                    explanationLabel: '💡 Giải thích:',
-                    prevQuestion: '← Câu trước',
-                    nextQuestion: 'Câu tiếp →',
-                    submitBtn: 'Nộp bài ✓',
-                    answeredCount: (a, t) => `Đã trả lời: ${a}/${t}`,
-                    navPanelTitle: 'Danh sách câu hỏi',
-                    navLegend: ['• Xanh dương: Đã chọn (Thi thử)', '• Xanh lá / Đỏ: Đúng / Sai (Luyện tập)', '• Vàng: Đã đánh dấu xem lại'],
-                    resultBadge: 'Kết quả bài làm',
-                    resultSub: 'Xem phân tích điểm theo từng chương và lọc lại các câu làm sai bên dưới.',
-                    retryQuiz: '↻ Làm lại bài này',
-                    resultHome: '⌂ Về trang chủ',
-                    breakdownTitle: 'Phân tích theo chương (Điểm yếu)',
-                    breakdownDesc: 'Các chương có tỷ lệ đúng dưới 60% nên được ưu tiên ôn tập lại.',
-                    reviewTitle: 'Xem lại đáp án chi tiết',
-                    filterAll: 'Tất cả',
-                    filterWrong: 'Câu sai',
-                    filterCorrect: 'Câu đúng',
-                    noReviewItems: 'Không có câu hỏi nào trong mục lọc này.',
-                    correctBadge: 'Đúng',
-                    wrongBadge: 'Sai',
-                    unansweredBadge: 'Chưa làm',
-                    yourAnswer: 'Bạn chọn:',
-                    correctAnswer: 'Đáp án đúng:',
-                    headlineHigh: 'Xuất sắc! Bạn nắm rất vững kiến thức!',
-                    headlineGood: 'Làm tốt lắm! Đã sẵn sàng ôn sâu hơn.',
-                    headlineMid: 'Khá ổn! Hãy ôn lại các chương yếu bên dưới.',
-                    headlineLow: 'Cần ôn tập thêm nhé!',
-                    configTitle: 'Thiết lập bài làm',
-                    configTopicHeading: 'Chủ đề đã chọn',
-                    configPoolSuffix: (n) => `(${n} câu có sẵn)`,
-                    configModeHeading: 'Chế độ làm bài',
-                    modePracticeTitle: 'Luyện tập',
-                    modePracticeDesc: 'Hiện đáp án & giải thích ngay',
-                    modeExamTitle: 'Thi thử',
-                    modeExamDesc: 'Có đồng hồ đếm ngược, chấm khi nộp',
-                    configCountHeading: 'Số lượng câu hỏi',
-                    countAll: 'Tất cả',
-                    countSuffix: (n) => `${n} câu`,
-                    shuffleQ: 'Trộn câu hỏi',
-                    shuffleO: 'Trộn đáp án A/B/C/D',
-                    cancel: 'Hủy',
-                    startQuiz: '▶ Bắt đầu làm bài',
-                    aiTitle: '✨ Nhập File / AI Tạo Đề',
-                    aiSub: 'Hỗ trợ Word (.docx), .txt, .md hoặc dán văn bản trực tiếp',
-                    aiDeckTitleLabel: 'Tên bộ đề',
-                    aiDeckTitlePlaceholder: 'VD: Đề cương giữa kỳ Kỹ nghệ phần mềm...',
-                    aiOutputLangLabel: 'Ngôn ngữ đầu ra (AI)',
-                    aiModeLabel: 'Chế độ xử lý AI',
-                    aiModeGenTitle: 'Tạo câu hỏi mới từ tài liệu',
-                    aiModeGenDesc: 'Đưa bài giảng/ghi chú, AI tự soạn câu hỏi, đáp án & giải thích.',
-                    aiModeParseTitle: 'Bóc tách đề trắc nghiệm có sẵn',
-                    aiModeParseDesc: 'Đưa file Word/văn bản đề thi, AI tự tách A/B/C/D & đáp án.',
-                    aiCountLabel: 'Số lượng câu',
-                    aiDiffLabel: 'Độ khó',
-                    diffEasy: 'Dễ (Nhớ & Hiểu)',
-                    diffMed: 'Trung bình (Vận dụng)',
-                    diffHard: 'Khó (Phân tích & Tình huống)',
-                    dropzoneTitle: 'Nhấn để chọn hoặc kéo thả file vào đây',
-                    dropzoneSub: 'Hỗ trợ <strong>.docx</strong> (mammoth.js), <strong>.txt</strong>, <strong>.md</strong>',
-                    fileLoaded: (name) => `✓ Đã đọc file: ${name}`,
-                    aiPasteLabel: 'Hoặc dán nội dung trực tiếp',
-                    aiPastePlaceholder: 'Dán nội dung bài giảng hoặc danh sách câu hỏi trắc nghiệm vào đây...',
-                    charCount: (n) => `${n.toLocaleString()} ký tự`,
-                    aiLoadingTitle: 'Gemini AI đang xử lý tài liệu...',
-                    aiLoadingSub: 'Vui lòng chờ vài giây, bộ đề sẽ tự động lưu vào "Bộ đề của bạn".',
-                    close: 'Đóng',
-                    aiSubmit: '✨ Tạo đề & Làm bài ngay',
-                    historyTitle: '🕘 Lịch sử làm bài',
-                    clearHistory: 'Xóa lịch sử',
-                    historyEmpty: 'Bạn chưa có lịch sử làm bài nào.',
-                    confirmTitle: 'Xác nhận',
-                    confirmOk: 'Đồng ý',
-                    exitConfirmTitle: 'Thoát bài làm?',
-                    exitConfirmDesc: 'Tiến độ hiện tại sẽ không được lưu. Bạn muốn quay về trang chủ?',
-                    submitConfirmTitle: 'Nộp bài kiểm tra?',
-                    submitConfirmDesc: (u) => u > 0 ? `Bạn còn ${u} câu chưa trả lời. Bạn có chắc muốn nộp bài ngay?` : 'Bạn đã hoàn thành tất cả câu hỏi. Nhấn Đồng ý để xem điểm chi tiết.',
-                    deleteDeckTitle: 'Xóa bộ đề?',
-                    deleteDeckDesc: 'Bạn có chắc muốn xóa bộ đề tự tạo này không?',
-                    errShortText: 'Vui lòng tải file hoặc dán nội dung tài liệu (tối thiểu 25 ký tự).',
-                    errLongText: 'Nội dung quá dài (hơn 35.000 ký tự). Vui lòng chia nhỏ theo từng chương.',
-                    errMammoth: 'Không thể tải thư viện đọc .docx (mất mạng hoặc bị chặn CDN). Vui lòng copy & dán nội dung vào ô bên dưới.',
-                    errFormat: 'Định dạng không hỗ trợ. Vui lòng chọn file .docx, .txt hoặc .md.',
-                    errEmptyFile: 'File không có nội dung văn bản để đọc.',
-                    errReadFile: 'Không thể đọc file này. Vui lòng thử copy & dán văn bản trực tiếp.',
-                    errAi: 'Không thể gọi Gemini AI lúc này (kiểm tra kết nối mạng hoặc thử giảm độ dài văn bản).'
-                },
-                en: {
-                    brandSub: 'Ian Sommerville 10th Ed.',
-                    openAi: '✨ Import File / AI Quiz',
-                    openHistory: '🕘 History',
-                    heroBadge: '📚 55-Question Bank + Gemini AI Quiz Builder',
-                    heroTitle: 'Comprehensive Software<br>Engineering Quiz',
-                    heroDesc: 'Based on Ian Sommerville (10th Ed.) and 5 core chapters: Intro & Engineer Skills, Software Process, Requirements Engineering (RE, Use Case, Activity Diagram), Software Design, and Configuration Management (SCM).',
-                    startAll: '▶ Start Full Mock Quiz',
-                    homeStats: (n, best) => `Attempts: ${n} • Best: ${best}`,
-                    topicsTitle: 'Choose a Chapter Topic',
-                    topicsMeta: '5 chapters • 55 built-in questions',
-                    customDecksTitle: 'Your Custom Decks (AI / Imported)',
-                    createMore: '+ Create More',
-                    aiDeckBadge: 'AI Deck',
-                    deleteBtn: 'Delete',
-                    questionsUnit: 'questions',
-                    bestScore: (b) => `Best: ${b}`,
-                    notAttempted: 'Not attempted',
-                    allTopicsTitle: 'All Chapters Combined',
-                    exitQuiz: '← Exit',
-                    modePractice: 'Practice Mode',
-                    modeExam: 'Exam Mode',
-                    submitQuiz: 'Submit',
-                    questionOf: (i, t) => `Q ${i} / ${t}`,
-                    flag: '🏳 Flag',
-                    flagged: '🚩 Flagged',
-                    explanationLabel: '💡 Explanation:',
-                    prevQuestion: '← Previous',
-                    nextQuestion: 'Next →',
-                    submitBtn: 'Submit ✓',
-                    answeredCount: (a, t) => `Answered: ${a}/${t}`,
-                    navPanelTitle: 'Question Navigator',
-                    navLegend: ['• Blue: Selected (Exam)', '• Green / Red: Correct / Wrong (Practice)', '• Yellow: Flagged for review'],
-                    resultBadge: 'Quiz Results',
-                    resultSub: 'Review chapter-level accuracy and filter incorrect questions below.',
-                    retryQuiz: '↻ Retry Quiz',
-                    resultHome: '⌂ Home',
-                    breakdownTitle: 'Chapter Breakdown (Weak Areas)',
-                    breakdownDesc: 'Chapters below 60% accuracy should be reviewed first.',
-                    reviewTitle: 'Detailed Answer Review',
-                    filterAll: 'All',
-                    filterWrong: 'Wrong',
-                    filterCorrect: 'Correct',
-                    noReviewItems: 'No questions match this filter.',
-                    correctBadge: 'Correct',
-                    wrongBadge: 'Wrong',
-                    unansweredBadge: 'Unanswered',
-                    yourAnswer: 'Your answer:',
-                    correctAnswer: 'Correct answer:',
-                    headlineHigh: 'Outstanding! You nailed it!',
-                    headlineGood: 'Great job! Ready for deeper practice.',
-                    headlineMid: 'Good effort! Review weak chapters below.',
-                    headlineLow: 'Keep practicing—you will get there!',
-                    configTitle: 'Quiz Settings',
-                    configTopicHeading: 'Selected Topic',
-                    configPoolSuffix: (n) => `(${n} available)`,
-                    configModeHeading: 'Mode',
-                    modePracticeTitle: 'Practice',
-                    modePracticeDesc: 'Instant feedback & explanations',
-                    modeExamTitle: 'Exam',
-                    modeExamDesc: 'Countdown timer, graded on submit',
-                    configCountHeading: 'Number of Questions',
-                    countAll: 'All',
-                    countSuffix: (n) => `${n} Qs`,
-                    shuffleQ: 'Shuffle questions',
-                    shuffleO: 'Shuffle options A/B/C/D',
-                    cancel: 'Cancel',
-                    startQuiz: '▶ Start Quiz',
-                    aiTitle: '✨ Import File / AI Quiz Generator',
-                    aiSub: 'Supports Word (.docx), .txt, .md, or pasted text',
-                    aiDeckTitleLabel: 'Deck Title',
-                    aiDeckTitlePlaceholder: 'e.g. SE Midterm Review...',
-                    aiOutputLangLabel: 'AI Output Language',
-                    aiModeLabel: 'AI Processing Mode',
-                    aiModeGenTitle: 'Generate MCQs from Document',
-                    aiModeGenDesc: 'Provide notes; AI creates questions, options & explanations.',
-                    aiModeParseTitle: 'Extract Existing MCQs',
-                    aiModeParseDesc: 'Provide a Word/text quiz; AI parses A/B/C/D & answers.',
-                    aiCountLabel: 'Question Count',
-                    aiDiffLabel: 'Difficulty',
-                    diffEasy: 'Easy (Recall & Understand)',
-                    diffMed: 'Medium (Apply)',
-                    diffHard: 'Hard (Analyze & Scenarios)',
-                    dropzoneTitle: 'Click to choose or drag & drop a file here',
-                    dropzoneSub: 'Supports <strong>.docx</strong> (mammoth.js), <strong>.txt</strong>, <strong>.md</strong>',
-                    fileLoaded: (name) => `✓ Loaded: ${name}`,
-                    aiPasteLabel: 'Or paste content directly',
-                    aiPastePlaceholder: 'Paste lecture notes or MCQ text here...',
-                    charCount: (n) => `${n.toLocaleString()} chars`,
-                    aiLoadingTitle: 'Gemini AI is processing your document...',
-                    aiLoadingSub: 'Please wait a moment; your deck will be saved automatically.',
-                    close: 'Close',
-                    aiSubmit: '✨ Generate & Start Quiz',
-                    historyTitle: '🕘 Attempt History',
-                    clearHistory: 'Clear History',
-                    historyEmpty: 'No quiz attempts yet.',
-                    confirmTitle: 'Confirm',
-                    confirmOk: 'Confirm',
-                    exitConfirmTitle: 'Exit Quiz?',
-                    exitConfirmDesc: 'Current progress will not be saved. Return to home?',
-                    submitConfirmTitle: 'Submit Quiz?',
-                    submitConfirmDesc: (u) => u > 0 ? `You have ${u} unanswered question(s). Submit now?` : 'All questions answered. Submit to view results?',
-                    deleteDeckTitle: 'Delete Deck?',
-                    deleteDeckDesc: 'Are you sure you want to delete this custom deck?',
-                    errShortText: 'Please upload a file or paste at least 25 characters.',
-                    errLongText: 'Content exceeds 35,000 characters. Please split by chapter.',
-                    errMammoth: 'Could not load .docx parser (offline or CDN blocked). Please paste text below.',
-                    errFormat: 'Unsupported format. Please select .docx, .txt, or .md.',
-                    errEmptyFile: 'The file contains no readable text.',
-                    errReadFile: 'Could not read this file. Please paste the content directly.',
-                    errAi: 'Unable to reach Gemini AI right now (check connection or shorten text).'
-                },
-                ja: {
-                    brandSub: 'Ian Sommerville 第10版',
-                    openAi: '✨ ファイル取込 / AI作成',
-                    openHistory: '🕘 履歴',
-                    heroBadge: '📚 55問バンク + Gemini AI問題作成',
-                    heroTitle: 'ソフトウェア工学<br>総合クイズ',
-                    heroDesc: 'Sommerville第10版と5つの主要章（概要・技術者要件、プロセス、要求工学、設計、構成管理）に対応。',
-                    startAll: '▶ 全章総合テスト開始',
-                    homeStats: (n, best) => `受験回数: ${n} • 最高点: ${best}`,
-                    topicsTitle: '章別トピックを選択',
-                    topicsMeta: '5章 • 55問収録',
-                    customDecksTitle: 'マイデッキ（AI作成 / 取込）',
-                    createMore: '+ 追加作成',
-                    aiDeckBadge: 'AIデッキ',
-                    deleteBtn: '削除',
-                    questionsUnit: '問',
-                    bestScore: (b) => `最高: ${b}`,
-                    notAttempted: '未受験',
-                    allTopicsTitle: '全章総合',
-                    exitQuiz: '← 終了',
-                    modePractice: '練習モード',
-                    modeExam: '模試モード',
-                    submitQuiz: '提出',
-                    questionOf: (i, t) => `問 ${i} / ${t}`,
-                    flag: '🏳 フラグ',
-                    flagged: '🚩 フラグ済',
-                    explanationLabel: '💡 解説:',
-                    prevQuestion: '← 前へ',
-                    nextQuestion: '次へ →',
-                    submitBtn: '提出する ✓',
-                    answeredCount: (a, t) => `回答済: ${a}/${t}`,
-                    navPanelTitle: '問題ナビゲーター',
-                    navLegend: ['• 青: 選択済（模試）', '• 緑/赤: 正解/不正解（練習）', '• 黄: 見直しフラグ'],
-                    resultBadge: 'テスト結果',
-                    resultSub: '章別の正答率を確認し、間違えた問題を復習しましょう。',
-                    retryQuiz: '↻ 再挑戦',
-                    resultHome: '⌂ ホームへ',
-                    breakdownTitle: '章別分析（弱点）',
-                    breakdownDesc: '正答率60%未満の章を優先的に復習してください。',
-                    reviewTitle: '解答・解説レビュー',
-                    filterAll: 'すべて',
-                    filterWrong: '不正解',
-                    filterCorrect: '正解',
-                    noReviewItems: '該当する問題はありません。',
-                    correctBadge: '正解',
-                    wrongBadge: '不正解',
-                    unansweredBadge: '未回答',
-                    yourAnswer: 'あなたの回答:',
-                    correctAnswer: '正解:',
-                    headlineHigh: '素晴らしい！完璧に近い理解度です！',
-                    headlineGood: 'よくできました！さらに応用へ進みましょう。',
-                    headlineMid: 'まずまずです。弱点章を復習しましょう。',
-                    headlineLow: 'もう少し復習して再挑戦しましょう！',
-                    configTitle: 'クイズ設定',
-                    configTopicHeading: '選択トピック',
-                    configPoolSuffix: (n) => `(${n}問利用可能)`,
-                    configModeHeading: 'モード',
-                    modePracticeTitle: '練習',
-                    modePracticeDesc: '即時判定と解説を表示',
-                    modeExamTitle: '模試',
-                    modeExamDesc: '制限時間あり・提出時に採点',
-                    configCountHeading: '問題数',
-                    countAll: '全問',
-                    countSuffix: (n) => `${n}問`,
-                    shuffleQ: '問題をシャッフル',
-                    shuffleO: '選択肢をシャッフル',
-                    cancel: 'キャンセル',
-                    startQuiz: '▶ 開始',
-                    aiTitle: '✨ ファイル取込 / AIクイズ作成',
-                    aiSub: 'Word (.docx), .txt, .md またはテキスト貼り付けに対応',
-                    aiDeckTitleLabel: 'デッキ名',
-                    aiDeckTitlePlaceholder: '例: SE中間テスト対策...',
-                    aiOutputLangLabel: 'AI出力言語',
-                    aiModeLabel: 'AI処理モード',
-                    aiModeGenTitle: '資料から新規問題を作成',
-                    aiModeGenDesc: '講義メモから4択問題と解説を自動生成します。',
-                    aiModeParseTitle: '既存クイズを抽出',
-                    aiModeParseDesc: 'Wordや文章から選択肢と解答を抽出します。',
-                    aiCountLabel: '問題数',
-                    aiDiffLabel: '難易度',
-                    diffEasy: '易しい',
-                    diffMed: '普通',
-                    diffHard: '難しい',
-                    dropzoneTitle: 'クリックまたはドラッグ＆ドロップでファイル選択',
-                    dropzoneSub: '<strong>.docx</strong> (mammoth.js), <strong>.txt</strong>, <strong>.md</strong> 対応',
-                    fileLoaded: (name) => `✓ 読込完了: ${name}`,
-                    aiPasteLabel: 'またはテキストを直接貼り付け',
-                    aiPastePlaceholder: '資料や問題文をここに貼り付けてください...',
-                    charCount: (n) => `${n.toLocaleString()} 文字`,
-                    aiLoadingTitle: 'Gemini AIが処理中...',
-                    aiLoadingSub: '数秒お待ちください。デッキは自動保存されます。',
-                    close: '閉じる',
-                    aiSubmit: '✨ 作成して開始',
-                    historyTitle: '🕘 受験履歴',
-                    clearHistory: '履歴を削除',
-                    historyEmpty: '受験履歴はまだありません。',
-                    confirmTitle: '確認',
-                    confirmOk: 'OK',
-                    exitConfirmTitle: 'クイズを終了しますか？',
-                    exitConfirmDesc: '現在の進行状況は保存されません。ホームに戻りますか？',
-                    submitConfirmTitle: '提出しますか？',
-                    submitConfirmDesc: (u) => u > 0 ? `未回答が${u}問あります。提出しますか？` : '全問回答済みです。結果を表示しますか？',
-                    deleteDeckTitle: 'デッキを削除しますか？',
-                    deleteDeckDesc: 'このカスタムデッキを削除してもよろしいですか？',
-                    errShortText: 'ファイルをアップロードするか25文字以上貼り付けてください。',
-                    errLongText: '35,000文字を超えています。章ごとに分割してください。',
-                    errMammoth: '.docxパーサーを読み込めませんでした。テキストを貼り付けてください。',
-                    errFormat: '非対応の形式です（.docx, .txt, .md）。',
-                    errEmptyFile: '読み取れるテキストがありません。',
-                    errReadFile: 'ファイルを読み込めませんでした。',
-                    errAi: 'Gemini AIに接続できませんでした。'
-                },
-                ko: {
-                    brandSub: 'Ian Sommerville 10판',
-                    openAi: '✨ 파일 가져오기 / AI 출제',
-                    openHistory: '🕘 기록',
-                    heroBadge: '📚 55문항 은행 + Gemini AI 퀴즈 생성',
-                    heroTitle: '소프트웨어 공학<br>종합 퀴즈',
-                    heroDesc: 'Sommerville 10판 및 5개 핵심 장(개요·엔지니어 요건, 프로세스, 요구공학, 설계, 형상관리) 기반 학습.',
-                    startAll: '▶ 전체 모의고사 시작',
-                    homeStats: (n, best) => `응시: ${n}회 • 최고: ${best}`,
-                    topicsTitle: '단원별 주제 선택',
-                    topicsMeta: '5개 단원 • 55문항 제공',
-                    customDecksTitle: '내 문제집 (AI / 가져오기)',
-                    createMore: '+ 추가 생성',
-                    aiDeckBadge: 'AI 덱',
-                    deleteBtn: '삭제',
-                    questionsUnit: '문항',
-                    bestScore: (b) => `최고: ${b}`,
-                    notAttempted: '미응시',
-                    allTopicsTitle: '전체 단원 종합',
-                    exitQuiz: '← 나가기',
-                    modePractice: '연습 모드',
-                    modeExam: '시험 모드',
-                    submitQuiz: '제출',
-                    questionOf: (i, t) => `${i} / ${t} 문항`,
-                    flag: '🏳 표시',
-                    flagged: '🚩 표시됨',
-                    explanationLabel: '💡 해설:',
-                    prevQuestion: '← 이전',
-                    nextQuestion: '다음 →',
-                    submitBtn: '제출하기 ✓',
-                    answeredCount: (a, t) => `답변: ${a}/${t}`,
-                    navPanelTitle: '문항 탐색기',
-                    navLegend: ['• 파랑: 선택됨 (시험)', '• 초록/빨강: 정답/오답 (연습)', '• 노랑: 다시 보기 표시'],
-                    resultBadge: '퀴즈 결과',
-                    resultSub: '단원별 정답률을 확인하고 오답을 필터링해 복습하세요.',
-                    retryQuiz: '↻ 다시 풀기',
-                    resultHome: '⌂ 홈으로',
-                    breakdownTitle: '단원별 분석 (취약점)',
-                    breakdownDesc: '정답률 60% 미만 단원을 우선 복습하세요.',
-                    reviewTitle: '상세 정답 검토',
-                    filterAll: '전체',
-                    filterWrong: '오답',
-                    filterCorrect: '정답',
-                    noReviewItems: '조건에 맞는 문항이 없습니다.',
-                    correctBadge: '정답',
-                    wrongBadge: '오답',
-                    unansweredBadge: '미답변',
-                    yourAnswer: '내 답:',
-                    correctAnswer: '정답:',
-                    headlineHigh: '탁월합니다! 완벽에 가깝네요!',
-                    headlineGood: '훌륭합니다! 심화 학습을 이어가세요.',
-                    headlineMid: '좋습니다! 취약 단원을 복습하세요.',
-                    headlineLow: '조금 더 복습하고 다시 도전해 보세요!',
-                    configTitle: '퀴즈 설정',
-                    configTopicHeading: '선택한 주제',
-                    configPoolSuffix: (n) => `(${n}문항 가능)`,
-                    configModeHeading: '모드',
-                    modePracticeTitle: '연습',
-                    modePracticeDesc: '즉시 피드백 및 해설',
-                    modeExamTitle: '시험',
-                    modeExamDesc: '타이머 적용, 제출 시 채점',
-                    configCountHeading: '문항 수',
-                    countAll: '전체',
-                    countSuffix: (n) => `${n}문항`,
-                    shuffleQ: '문항 섞기',
-                    shuffleO: '보기 섞기',
-                    cancel: '취소',
-                    startQuiz: '▶ 시작하기',
-                    aiTitle: '✨ 파일 가져오기 / AI 퀴즈 생성',
-                    aiSub: 'Word (.docx), .txt, .md 또는 텍스트 붙여넣기 지원',
-                    aiDeckTitleLabel: '문제집 제목',
-                    aiDeckTitlePlaceholder: '예: SE 중간고사 대비...',
-                    aiOutputLangLabel: 'AI 출력 언어',
-                    aiModeLabel: 'AI 처리 모드',
-                    aiModeGenTitle: '문서에서 새 객관식 생성',
-                    aiModeGenDesc: '강의 자료로 문제, 보기, 해설을 자동 생성합니다.',
-                    aiModeParseTitle: '기존 객관식 추출',
-                    aiModeParseDesc: '문서에서 문제와 정답을 추출합니다.',
-                    aiCountLabel: '문항 수',
-                    aiDiffLabel: '난이도',
-                    diffEasy: '쉬움',
-                    diffMed: '보통',
-                    diffHard: '어려움',
-                    dropzoneTitle: '클릭하거나 파일을 끌어다 놓으세요',
-                    dropzoneSub: '<strong>.docx</strong> (mammoth.js), <strong>.txt</strong>, <strong>.md</strong> 지원',
-                    fileLoaded: (name) => `✓ 불러옴: ${name}`,
-                    aiPasteLabel: '또는 내용 직접 붙여넣기',
-                    aiPastePlaceholder: '자료나 퀴즈 텍스트를 붙여넣으세요...',
-                    charCount: (n) => `${n.toLocaleString()}자`,
-                    aiLoadingTitle: 'Gemini AI가 문서를 처리 중입니다...',
-                    aiLoadingSub: '잠시만 기다려 주세요. 문제집이 자동 저장됩니다.',
-                    close: '닫기',
-                    aiSubmit: '✨ 생성 및 시작',
-                    historyTitle: '🕘 응시 기록',
-                    clearHistory: '기록 삭제',
-                    historyEmpty: '응시 기록이 없습니다.',
-                    confirmTitle: '확인',
-                    confirmOk: '확인',
-                    exitConfirmTitle: '퀴즈를 종료할까요?',
-                    exitConfirmDesc: '현재 진행 상황은 저장되지 않습니다. 홈으로 돌아갈까요?',
-                    submitConfirmTitle: '제출할까요?',
-                    submitConfirmDesc: (u) => u > 0 ? `미답변 문항이 ${u}개 있습니다. 제출할까요?` : '모든 문항에 답했습니다. 제출할까요?',
-                    deleteDeckTitle: '문제집 삭제',
-                    deleteDeckDesc: '이 사용자 지정 문제집을 삭제할까요?',
-                    errShortText: '파일을 올리거나 25자 이상 붙여넣으세요.',
-                    errLongText: '35,000자를 초과했습니다. 단원별로 나누어 주세요.',
-                    errMammoth: '.docx 파서를 불러오지 못했습니다. 텍스트를 붙여넣으세요.',
-                    errFormat: '지원하지 않는 형식입니다 (.docx, .txt, .md).',
-                    errEmptyFile: '읽을 수 있는 텍스트가 없습니다.',
-                    errReadFile: '파일을 읽을 수 없습니다.',
-                    errAi: 'Gemini AI 연결에 실패했습니다.'
-                },
-                zh: {
-                    brandSub: 'Ian Sommerville 第10版',
-                    openAi: '✨ 导入文件 / AI 出题',
-                    openHistory: '🕘 历史',
-                    heroBadge: '📚 55题题库 + Gemini AI 出题',
-                    heroTitle: '软件工程<br>综合测验',
-                    heroDesc: '紧扣 Sommerville 第10版及五大核心章：绪论与工程师要求、软件过程、需求工程、软件设计与配置管理。',
-                    startAll: '▶ 开始全章综合测验',
-                    homeStats: (n, best) => `已做: ${n} 次 • 最高: ${best}`,
-                    topicsTitle: '按章节选择主题',
-                    topicsMeta: '5 个章节 • 55 道内置题',
-                    customDecksTitle: '我的题库（AI / 导入）',
-                    createMore: '+ 新建题库',
-                    aiDeckBadge: 'AI 题库',
-                    deleteBtn: '删除',
-                    questionsUnit: '题',
-                    bestScore: (b) => `最高: ${b}`,
-                    notAttempted: '未作答',
-                    allTopicsTitle: '全章综合',
-                    exitQuiz: '← 退出',
-                    modePractice: '练习模式',
-                    modeExam: '考试模式',
-                    submitQuiz: '交卷',
-                    questionOf: (i, t) => `第 ${i} / ${t} 题`,
-                    flag: '🏳 标记',
-                    flagged: '🚩 已标记',
-                    explanationLabel: '💡 解析:',
-                    prevQuestion: '← 上一题',
-                    nextQuestion: '下一题 →',
-                    submitBtn: '交卷 ✓',
-                    answeredCount: (a, t) => `已答: ${a}/${t}`,
-                    navPanelTitle: '题号导航',
-                    navLegend: ['• 蓝色: 已选（考试）', '• 绿/红: 对/错（练习）', '• 黄色: 已标记复查'],
-                    resultBadge: '测验结果',
-                    resultSub: '查看各章正确率，并筛选错题进行复盘。',
-                    retryQuiz: '↻ 再做一次',
-                    resultHome: '⌂ 返回首页',
-                    breakdownTitle: '章节分析（薄弱点）',
-                    breakdownDesc: '正确率低于 60% 的章节建议优先复习。',
-                    reviewTitle: '逐题解析',
-                    filterAll: '全部',
-                    filterWrong: '错题',
-                    filterCorrect: '做对',
-                    noReviewItems: '当前筛选条件下没有题目。',
-                    correctBadge: '正确',
-                    wrongBadge: '错误',
-                    unansweredBadge: '未答',
-                    yourAnswer: '你的选择:',
-                    correctAnswer: '正确答案:',
-                    headlineHigh: '太棒了！掌握得非常扎实！',
-                    headlineGood: '做得不错！可以继续深入练习。',
-                    headlineMid: '还不错！建议复习下方薄弱章节。',
-                    headlineLow: '再接再厉，复习后再挑战！',
-                    configTitle: '测验设置',
-                    configTopicHeading: '已选主题',
-                    configPoolSuffix: (n) => `(${n} 题可用)`,
-                    configModeHeading: '模式',
-                    modePracticeTitle: '练习',
-                    modePracticeDesc: '即时反馈与解析',
-                    modeExamTitle: '考试',
-                    modeExamDesc: '倒计时，交卷后评分',
-                    configCountHeading: '题目数量',
-                    countAll: '全部',
-                    countSuffix: (n) => `${n} 题`,
-                    shuffleQ: '打乱题序',
-                    shuffleO: '打乱选项',
-                    cancel: '取消',
-                    startQuiz: '▶ 开始作答',
-                    aiTitle: '✨ 导入文件 / AI 出题',
-                    aiSub: '支持 Word (.docx)、.txt、.md 或直接粘贴文本',
-                    aiDeckTitleLabel: '题库名称',
-                    aiDeckTitlePlaceholder: '例如：软件工程期中复习...',
-                    aiOutputLangLabel: 'AI 输出语言',
-                    aiModeLabel: 'AI 处理模式',
-                    aiModeGenTitle: '根据资料生成新选择题',
-                    aiModeGenDesc: '提供笔记，AI 自动生成题目、选项与解析。',
-                    aiModeParseTitle: '提取已有选择题',
-                    aiModeParseDesc: '提供试卷文本，AI 自动拆分选项与答案。',
-                    aiCountLabel: '题量',
-                    aiDiffLabel: '难度',
-                    diffEasy: '简单',
-                    diffMed: '中等',
-                    diffHard: '困难',
-                    dropzoneTitle: '点击选择或拖拽文件到此处',
-                    dropzoneSub: '支持 <strong>.docx</strong> (mammoth.js)、<strong>.txt</strong>、<strong>.md</strong>',
-                    fileLoaded: (name) => `✓ 已读取: ${name}`,
-                    aiPasteLabel: '或直接粘贴内容',
-                    aiPastePlaceholder: '在此粘贴讲义或选择题文本...',
-                    charCount: (n) => `${n.toLocaleString()} 字`,
-                    aiLoadingTitle: 'Gemini AI 正在处理文档...',
-                    aiLoadingSub: '请稍候，题库将自动保存。',
-                    close: '关闭',
-                    aiSubmit: '✨ 生成并开始',
-                    historyTitle: '🕘 作答历史',
-                    clearHistory: '清空历史',
-                    historyEmpty: '暂无作答记录。',
-                    confirmTitle: '确认',
-                    confirmOk: '确定',
-                    exitConfirmTitle: '退出测验？',
-                    exitConfirmDesc: '当前进度将不会保存，确定返回首页吗？',
-                    submitConfirmTitle: '确认交卷？',
-                    submitConfirmDesc: (u) => u > 0 ? `还有 ${u} 道题未作答，确定交卷吗？` : '已完成所有题目，确定交卷查看成绩吗？',
-                    deleteDeckTitle: '删除题库？',
-                    deleteDeckDesc: '确定要删除这个自定义题库吗？',
-                    errShortText: '请上传文件或粘贴至少 25 个字符。',
-                    errLongText: '内容超过 35,000 字，请按章节拆分。',
-                    errMammoth: '无法加载 .docx 解析器，请直接粘贴文本。',
-                    errFormat: '不支持的格式（仅支持 .docx、.txt、.md）。',
-                    errEmptyFile: '文件中没有可读取的文本。',
-                    errReadFile: '无法读取该文件，请直接粘贴文本。',
-                    errAi: '暂时无法连接 Gemini AI，请稍后重试。'
-                }
-            };
-
-            const TOPIC_I18N = {
-                ch1_2: {
-                    badge: 'Chap 1 & 2',
-                    title: { vi: '1. Giới thiệu & Yêu cầu kỹ sư phần mềm', en: '1. Intro & SE Engineer Requirements', ja: '1. 概要と技術者要件', ko: '1. 개요 및 엔지니어 요건', zh: '1. 绪论与工程师要求' },
-                    desc: {
-                        vi: 'Khái niệm SE, sản phẩm phần mềm, 4 thuộc tính tốt, đạo đức ACM/IEEE & kỹ năng kỹ sư.',
-                        en: 'SE definition, software products, 4 essential attributes, ACM/IEEE ethics & skills.',
-                        ja: 'SEの定義、製品種別、4つの品質属性、ACM/IEEE倫理規定とスキル。',
-                        ko: 'SE 정의, 제품 유형, 4대 품질 속성, ACM/IEEE 윤리 및 역량.',
-                        zh: 'SE 定义、软件产品、四大属性、ACM/IEEE 道德规范与能力。'
-                    }
-                },
-                ch3: {
-                    badge: 'Chap 3',
-                    title: { vi: '2. Quy trình phần mềm (Software Process)', en: '2. Software Process', ja: '2. ソフトウェアプロセス', ko: '2. 소프트웨어 프로세스', zh: '2. 软件过程' },
-                    desc: {
-                        vi: 'Waterfall, Incremental, Reuse-oriented, V-Model, Spiral, Agile (Scrum, XP, TDD).',
-                        en: 'Waterfall, Incremental, Reuse-oriented, V-Model, Spiral, Agile (Scrum, XP, TDD).',
-                        ja: 'ウォータフォール、漸増型、再利用型、V字、スパイラル、アジャイル（Scrum/XP/TDD）。',
-                        ko: '폭포수, 점진적, 재사용, V모델, 나선형, 애자일(Scrum, XP, TDD).',
-                        zh: '瀑布、增量、复用、V模型、螺旋、敏捷（Scrum、XP、TDD）。'
-                    }
-                },
-                ch4: {
-                    badge: 'Chap 4',
-                    title: { vi: '3. Kỹ nghệ yêu cầu (RE, Use Case & Activity)', en: '3. Requirements Engineering (RE)', ja: '3. 要求工学（RE・ユースケース・活動図）', ko: '3. 요구공학 (RE, 유스케이스, 활동도)', zh: '3. 需求工程（RE、用例与活动图）' },
-                    desc: {
-                        vi: 'Functional vs Non-functional, quy trình RE, «include»/«extend», Decision, Fork/Join.',
-                        en: 'Functional vs non-functional, RE process, «include»/«extend», Decision, Fork/Join.',
-                        ja: '機能/非機能要求、REプロセス、«include»/«extend»、分岐・合流。',
-                        ko: '기능/비기능 요구, RE 프로세스, «include»/«extend», 분기/병합.',
-                        zh: '功能/非功能需求、RE 流程、«include»/«extend»、决策与分叉/汇合。'
-                    }
-                },
-                ch5_design: {
-                    badge: 'Chap 5',
-                    title: { vi: '4. Thiết kế phần mềm (Software Design)', en: '4. Software Design', ja: '4. ソフトウェア設計', ko: '4. 소프트웨어 설계', zh: '4. 软件设计' },
-                    desc: {
-                        vi: 'Cohesion & Coupling, Layered, MVC, Repository, Pipe & Filter, Client-Server, UML.',
-                        en: 'Cohesion & coupling, Layered, MVC, Repository, Pipe & Filter, Client-Server, UML.',
-                        ja: '凝集度・結合度、階層型、MVC、リポジトリ、パイプ＆フィルタ、UML。',
-                        ko: '응집도·결합도, 계층형, MVC, 저장소, 파이프·필터, UML.',
-                        zh: '内聚与耦合、分层、MVC、仓库、管道与过滤器、UML。'
-                    }
-                },
-                ch5_scm: {
-                    badge: 'Chap 5',
-                    title: { vi: '5. Quản lý cấu hình (SCM)', en: '5. Configuration Management (SCM)', ja: '5. 構成管理（SCM）', ko: '5. 형상관리 (SCM)', zh: '5. 软件配置管理（SCM）' },
-                    desc: {
-                        vi: 'Version Management (Git/SVN), Baseline, Branch/Merge, CCB, Build & Release.',
-                        en: 'Version management (Git/SVN), Baseline, Branch/Merge, CCB, Build & Release.',
-                        ja: 'バージョン管理（Git/SVN）、ベースライン、ブランチ/マージ、CCB、ビルド＆リリース。',
-                        ko: '버전 관리(Git/SVN), 베이스라인, 브랜치/병합, CCB, 빌드·릴리스.',
-                        zh: '版本管理（Git/SVN）、基线、分支/合并、CCB、构建与发布。'
-                    }
-                }
-            };
-
-            const TOPICS = Object.entries(TOPIC_I18N).map(([id, meta]) => ({
-                id,
-                badge: meta.badge,
-                icon: id === 'ch1_2' ? '🧭' : id === 'ch3' ? '🔀' : id === 'ch4' ? '📝' : id === 'ch5_design' ? '🧱' : '📦',
-                title: meta.title.vi,
-                desc: meta.desc.vi
-            }));
-
-            // =========================================================
-            // 2. QUESTION BANK (BILINGUAL/MULTILINGUAL ENRICHED)
-            // =========================================================
-            const QUESTION_BANK = [
-                // ===== CHAPTER 1 & 2 =====
-                {
-                    ch: 'ch1_2',
-                    q: 'Theo Ian Sommerville, Kỹ nghệ phần mềm (Software Engineering) là gì?',
-                    opts: [
-                        'Ngành kỹ thuật liên quan đến tất cả các khía cạnh sản xuất phần mềm từ đặc tả ban đầu đến bảo trì sau khi sử dụng.',
-                        'Chỉ là hoạt động viết mã nguồn bằng các ngôn ngữ lập trình hiện đại.',
-                        'Quá trình sản xuất linh kiện phần cứng máy tính.',
-                        'Công việc kiểm thử phần mềm sau khi đã phát hành.'
-                    ],
-                    ans: 0,
-                    exp: 'SE là một ngành kỹ thuật (engineering discipline) bao quát toàn bộ vòng đời phần mềm: đặc tả, phát triển, thẩm định và tiến hóa/bảo trì.',
-                    i18n: {
-                        en: {
-                            q: 'According to Ian Sommerville, what is Software Engineering?',
-                            opts: [
-                                'An engineering discipline concerned with all aspects of software production from initial specification to maintenance.',
-                                'Only the activity of writing source code in modern programming languages.',
-                                'The manufacturing process of computer hardware components.',
-                                'Testing software after it has been released.'
-                            ],
-                            exp: 'SE covers the entire software lifecycle: specification, development, validation, and evolution.'
-                        },
-                        ja: {
-                            q: 'イアン・サマーヴィルによるソフトウェア工学（SE）の定義はどれですか？',
-                            opts: [
-                                '初期仕様策定から運用後の保守まで、ソフトウェア生産の全側面を扱う工学分野。',
-                                '最新のプログラミング言語でコードを書くことだけの活動。',
-                                'コンピュータハードウェア部品の製造工程。',
-                                'リリース後のテスト作業のみ。'
-                            ],
-                            exp: 'SEは仕様策定・開発・検証・進化の全ライフサイクルを対象とします。'
-                        },
-                        ko: {
-                            q: '이안 서머빌에 따른 소프트웨어 공학(SE)의 정의는 무엇인가요?',
-                            opts: [
-                                '초기 명세부터 유지보수까지 소프트웨어 생산의 모든 측면을 다루는 공학 분야.',
-                                '최신 언어로 코드를 작성하는 활동만 의미함.',
-                                '컴퓨터 하드웨어 부품 제조 과정.',
-                                '출시 후 테스트 작업.'
-                            ],
-                            exp: 'SE는 명세, 개발, 검증, 진화 전 과정을 포괄합니다.'
-                        },
-                        zh: {
-                            q: '根据 Ian Sommerville，软件工程（SE）的定义是什么？',
-                            opts: [
-                                '涵盖从初始规约到维护的软件生产各个方面的工程学科。',
-                                '仅指使用现代编程语言编写源代码。',
-                                '计算机硬件组件的制造过程。',
-                                '软件发布后的测试工作。'
-                            ],
-                            exp: '软件工程覆盖规约、开发、验证与演化全生命周期。'
-                        }
-                    }
-                },
-                {
-                    ch: 'ch1_2',
-                    q: 'Sự khác biệt cốt lõi giữa Generic products và Customized products là gì?',
-                    opts: [
-                        'Generic products do khách hàng đặt riêng; Customized products bán rộng rãi trên thị trường.',
-                        'Generic products do tổ chức phát triển kiểm soát đặc tả và bán ra thị trường mở; Customized products do khách hàng đặt hàng và kiểm soát đặc tả.',
-                        'Generic products không bao giờ cần bảo trì.',
-                        'Cả hai đều có cùng cách kiểm soát đặc tả.'
-                    ],
-                    ans: 1,
-                    exp: 'MS Word, Photoshop là Generic products. Hệ thống quản lý riêng cho một bệnh viện là Customized (Bespoke) product.',
-                    i18n: {
-                        en: {
-                            q: 'What is the core difference between generic and customized software products?',
-                            opts: [
-                                'Generic products are custom-built; customized products are sold on the open market.',
-                                'Generic products are specification-controlled by the developer for open sale; customized products are commissioned by a specific customer.',
-                                'Generic products never need maintenance.',
-                                'Both use the same specification control.'
-                            ],
-                            exp: 'Office suites are generic; bespoke hospital systems are customized.'
-                        }
-                    }
-                },
-                {
-                    ch: 'ch1_2',
-                    q: 'Bốn thuộc tính cốt lõi của một phần mềm tốt theo Sommerville là:',
-                    opts: [
-                        'Maintainability, Dependability and Security, Efficiency, Acceptability.',
-                        'Popularity, Low cost, Colorful UI, Cloud-based.',
-                        'Portability, Free license, Multi-language, High RAM.',
-                        'Fast coding, No docs, Open-source, Mobile-first.'
-                    ],
-                    ans: 0,
-                    exp: '4 thuộc tính thiết yếu: Dễ bảo trì, Tin cậy & Bảo mật, Hiệu quả và Tính chấp nhận được.',
-                    i18n: {
-                        en: {
-                            q: 'What are the four essential attributes of good software according to Sommerville?',
-                            opts: [
-                                'Maintainability, Dependability & Security, Efficiency, Acceptability.',
-                                'Popularity, Low cost, Colorful UI, Cloud-based.',
-                                'Portability, Free license, Multi-language, High RAM.',
-                                'Fast coding, No docs, Open-source, Mobile-first.'
-                            ],
-                            exp: 'Maintainability, dependability & security, efficiency, and acceptability.'
-                        }
-                    }
-                },
-                {
-                    ch: 'ch1_2',
-                    q: 'Thuộc tính "Acceptability" (Tính chấp nhận được) của phần mềm nhấn mạnh điều gì?',
-                    opts: [
-                        'Phần mềm phải miễn phí hoàn toàn.',
-                        'Phần mềm phải dễ hiểu, dễ sử dụng và tương thích với các hệ thống khác của người dùng.',
-                        'Phần mềm phải chạy trên phần cứng cũ 20 năm.',
-                        'Phần mềm không được sử dụng cơ sở dữ liệu.'
-                    ],
-                    ans: 1,
-                    exp: 'Acceptability đảm bảo phần mềm phù hợp với người dùng mục tiêu về tính dễ hiểu, khả dụng và khả năng tương thích.'
-                },
-                {
-                    ch: 'ch1_2',
-                    q: 'Bốn hoạt động nền tảng (Fundamental activities) có trong mọi quy trình phần mềm là:',
-                    opts: [
-                        'Specification, Development, Validation, Evolution.',
-                        'Coding, Selling, Advertising, Retiring.',
-                        'Hiring, Budgeting, Coding, Debugging.',
-                        'Planning, Drawing, Compiling, Printing.'
-                    ],
-                    ans: 0,
-                    exp: 'Đặc tả (Specification), Phát triển (Development), Thẩm định (Validation) và Tiến hóa (Evolution).'
-                },
-                {
-                    ch: 'ch1_2',
-                    q: 'Nguyên tắc đạo đức "Confidentiality" trong bộ quy tắc ACM/IEEE yêu cầu kỹ sư:',
-                    opts: [
-                        'Đăng mã nguồn công ty lên GitHub công khai.',
-                        'Tôn trọng bảo mật thông tin của khách hàng và nhà tuyển dụng bất kể có ký NDA hay không.',
-                        'Chỉ bảo mật khi được trả thêm phụ cấp.',
-                        'Chia sẻ dữ liệu khách hàng cho bên thứ ba nếu thấy hữu ích.'
-                    ],
-                    ans: 1,
-                    exp: 'Kỹ sư phần mềm có nghĩa vụ giữ bí mật thông tin của khách hàng/công ty kể cả khi không có hợp đồng NDA.'
-                },
-                {
-                    ch: 'ch1_2',
-                    q: 'Nguyên tắc đạo đức "Competence" (Năng lực) khuyên kỹ sư phần mềm điều gì?',
-                    opts: [
-                        'Nhận mọi dự án dù không đủ chuyên môn.',
-                        'Trung thực về trình độ và không cố tình nhận công việc vượt ngoài năng lực bản thân.',
-                        'Không cần học công nghệ mới.',
-                        'Luôn hứa thời gian hoàn thành ngắn nhất có thể.'
-                    ],
-                    ans: 1,
-                    exp: 'Competence đòi hỏi sự trung thực về năng lực chuyên môn và trách nhiệm khi nhận công việc.'
-                },
-                {
-                    ch: 'ch1_2',
-                    q: 'Tại sao kỹ năng giao tiếp (Communication skills) rất quan trọng với kỹ sư phần mềm?',
-                    opts: [
-                        'Để thay thế hoàn toàn việc viết mã nguồn.',
-                        'Vì phát triển phần mềm là làm việc nhóm và phải trao đổi thường xuyên với khách hàng để hiểu đúng yêu cầu.',
-                        'Để bán phần cứng máy tính.',
-                        'Vì trình biên dịch hiểu ngôn ngữ tự nhiên.'
-                    ],
-                    ans: 1,
-                    exp: 'Giao tiếp hiệu quả giúp thu thập yêu cầu chính xác, giảm hiểu lầm và phối hợp mượt mà trong team.'
-                },
-                {
-                    ch: 'ch1_2',
-                    q: 'Vai trò nào chịu trách nhiệm chính trong việc thu thập, phân tích và đặc tả yêu cầu nghiệp vụ?',
-                    opts: [
-                        'Business Analyst (BA) / Requirements Engineer',
-                        'Database Administrator (DBA)',
-                        'DevOps Engineer',
-                        'Network Technician'
-                    ],
-                    ans: 0,
-                    exp: 'BA là cầu nối giữa khách hàng và đội kỹ thuật để làm rõ và tài liệu hóa yêu cầu.'
-                },
-                {
-                    ch: 'ch1_2',
-                    q: 'Sự khác biệt chính giữa QA (Quality Assurance) và QC (Quality Control) là:',
-                    opts: [
-                        'QA tập trung vào quy trình để phòng ngừa lỗi; QC tập trung vào kiểm thử sản phẩm để phát hiện lỗi.',
-                        'QC viết code còn QA thiết kế giao diện.',
-                        'QA chỉ làm việc trên Windows.',
-                        'Hai khái niệm hoàn toàn giống nhau.'
-                    ],
-                    ans: 0,
-                    exp: 'QA hướng quy trình (prevent defects), còn QC hướng sản phẩm (detect defects).'
-                },
-                {
-                    ch: 'ch1_2',
-                    q: 'Trong dự án phần mềm, ai chịu trách nhiệm lập kế hoạch tiến độ, phân bổ nguồn lực và quản lý rủi ro?',
-                    opts: [
-                        'Project Manager (PM)',
-                        'Frontend Developer',
-                        'End-user',
-                        'Graphic Designer'
-                    ],
-                    ans: 0,
-                    exp: 'PM quản lý phạm vi, thời gian, chi phí, nhân sự và rủi ro của dự án.'
-                },
-
-                // ===== CHAPTER 3 =====
-                {
-                    ch: 'ch3',
-                    q: 'Đặc điểm nổi bật của mô hình Thác nước (Waterfall model) là:',
-                    opts: [
-                        'Các giai đoạn nối tiếp tuần tự; giai đoạn sau chỉ bắt đầu khi giai đoạn trước đã hoàn tất.',
-                        'Phát triển theo từng vòng lặp ngắn 2 tuần.',
-                        'Không cần viết tài liệu đặc tả.',
-                        'Cho phép thay đổi yêu cầu miễn phí bất cứ lúc nào.'
-                    ],
-                    ans: 0,
-                    exp: 'Waterfall là mô hình plan-driven tuyến tính, phù hợp khi yêu cầu rõ ràng và ít thay đổi.',
-                    i18n: {
-                        en: {
-                            q: 'What is the defining characteristic of the Waterfall model?',
-                            opts: [
-                                'Sequential phases where the next phase begins only after the previous one completes.',
-                                'Short 2-week iterative cycles.',
-                                'No specification documents required.',
-                                'Free requirement changes at any time.'
-                            ],
-                            exp: 'Waterfall is a plan-driven sequential model best suited for stable requirements.'
-                        }
-                    }
-                },
-                {
-                    ch: 'ch3',
-                    q: 'Nhược điểm lớn nhất của mô hình Waterfall là:',
-                    opts: [
-                        'Khó đáp ứng sự thay đổi yêu cầu sau khi đã bắt đầu; khách hàng chỉ thấy sản phẩm ở cuối dự án.',
-                        'Có quá nhiều bản phát hành sớm.',
-                        'Không có bước kiểm thử.',
-                        'Không thể lập kế hoạch tiến độ.'
-                    ],
-                    ans: 0,
-                    exp: 'Chi phí quay lại pha trước để sửa yêu cầu trong Waterfall rất cao.'
-                },
-                {
-                    ch: 'ch3',
-                    q: 'Lợi ích chính của mô hình Phát triển gia tăng (Incremental development) là:',
-                    opts: [
-                        'Giảm chi phí đáp ứng thay đổi yêu cầu và nhận phản hồi sớm từ khách hàng.',
-                        'Đảm bảo tài liệu cố định 100% trước khi code.',
-                        'Không bao giờ suy thoái cấu trúc hệ thống.',
-                        'Chỉ dùng cho dự án rất nhỏ.'
-                    ],
-                    ans: 0,
-                    exp: 'Incremental bàn giao dần từng phần chức năng, giúp điều chỉnh nhanh theo phản hồi thực tế.'
-                },
-                {
-                    ch: 'ch3',
-                    q: 'Trong Reuse-oriented Software Engineering, phần mềm được xây dựng chủ yếu bằng cách:',
-                    opts: [
-                        'Tích hợp và cấu hình các thành phần có sẵn (COTS, dịch vụ web, thư viện, framework).',
-                        'Tự viết lại mọi dòng code từ con số 0.',
-                        'Bỏ qua kiểm thử tích hợp.',
-                        'Giao khách hàng tự lập trình.'
-                    ],
-                    ans: 0,
-                    exp: 'Tái sử dụng giúp rút ngắn thời gian phát triển và giảm chi phí.'
-                },
-                {
-                    ch: 'ch3',
-                    q: 'Điểm đặc trưng cốt lõi của mô hình Xoắn ốc (Spiral Model) của Barry Boehm là:',
-                    opts: [
-                        'Nhấn mạnh vào phân tích và giảm thiểu rủi ro (Risk Analysis) ở mỗi vòng lặp.',
-                        'Loại bỏ hoàn toàn bản mẫu (prototype).',
-                        'Chỉ đi theo một đường thẳng.',
-                        'Không cần sự tham gia của khách hàng.'
-                    ],
-                    ans: 0,
-                    exp: 'Mỗi vòng lặp Spiral gồm: Mục tiêu -> Đánh giá & giảm rủi ro -> Phát triển & kiểm thử -> Lập kế hoạch tiếp.'
-                },
-                {
-                    ch: 'ch3',
-                    q: 'Trong mô hình chữ V (V-Model), mỗi giai đoạn ở nhánh trái tương ứng với điều gì ở nhánh phải?',
-                    opts: [
-                        'Một cấp độ kiểm thử tương ứng (Acceptance, System, Integration, Unit Testing).',
-                        'Một giai đoạn marketing.',
-                        'Một phiên bản tài liệu hướng dẫn.',
-                        'Không có mối liên hệ.'
-                    ],
-                    ans: 0,
-                    exp: 'Requirements <-> Acceptance Test; System Design <-> System Test; Architecture <-> Integration Test; Module <-> Unit Test.'
-                },
-                {
-                    ch: 'ch3',
-                    q: 'Theo Tuyên ngôn Agile (Agile Manifesto), giá trị nào được ưu tiên HƠN?',
-                    opts: [
-                        'Phần mềm chạy được (Working software) hơn là Tài liệu đầy đủ (Comprehensive documentation).',
-                        'Quy trình và công cụ hơn là Cá nhân và sự tương tác.',
-                        'Đàm phán hợp đồng hơn là Cộng tác với khách hàng.',
-                        'Bám sát kế hoạch hơn là Phản hồi với thay đổi.'
-                    ],
-                    ans: 0,
-                    exp: '4 giá trị Agile đề cao: Cá nhân & tương tác, Phần mềm chạy được, Cộng tác với khách hàng và Phản hồi với thay đổi.'
-                },
-                {
-                    ch: 'ch3',
-                    q: 'Trong Scrum, ai chịu trách nhiệm quản lý và ưu tiên Product Backlog?',
-                    opts: [
-                        'Product Owner (PO)',
-                        'Scrum Master',
-                        'QA Lead',
-                        'DevOps Engineer'
-                    ],
-                    ans: 0,
-                    exp: 'Product Owner đại diện cho giá trị nghiệp vụ và sắp xếp thứ tự ưu tiên của Product Backlog.'
-                },
-                {
-                    ch: 'ch3',
-                    q: 'Một Sprint trong Scrum thường kéo dài bao lâu?',
-                    opts: [
-                        '1 đến 4 tuần (phổ biến là 2 tuần).',
-                        '6 đến 12 tháng.',
-                        'Đúng 1 ngày.',
-                        'Không giới hạn thời gian.'
-                    ],
-                    ans: 0,
-                    exp: 'Sprint là khung thời gian cố định (time-boxed) từ 1-4 tuần.'
-                },
-                {
-                    ch: 'ch3',
-                    q: 'Cuộc họp Daily Scrum kéo dài tối đa bao lâu?',
-                    opts: [
-                        '15 phút',
-                        '60 phút',
-                        '2 giờ',
-                        'Nửa ngày'
-                    ],
-                    ans: 0,
-                    exp: 'Daily Scrum là stand-up meeting ngắn tối đa 15 phút mỗi ngày để đồng bộ công việc.'
-                },
-                {
-                    ch: 'ch3',
-                    q: 'Pair Programming và TDD là thực hành nổi bật của phương pháp Agile nào?',
-                    opts: [
-                        'Extreme Programming (XP)',
-                        'Waterfall',
-                        'V-Model',
-                        'Spiral'
-                    ],
-                    ans: 0,
-                    exp: 'XP nhấn mạnh các thực hành kỹ thuật như Pair Programming, TDD, CI và Refactoring.'
-                },
-                {
-                    ch: 'ch3',
-                    q: 'Chu trình chuẩn của Test-Driven Development (TDD) là:',
-                    opts: [
-                        'Red (viết test fail) -> Green (viết code pass) -> Refactor (tối ưu code).',
-                        'Code -> Deploy -> Test -> Fix.',
-                        'Skip test -> Release.',
-                        'Test tay -> Viết tài liệu.'
-                    ],
-                    ans: 0,
-                    exp: 'TDD viết bài kiểm thử tự động trước khi viết code triển khai.'
-                },
-
-                // ===== CHAPTER 4 =====
-                {
-                    ch: 'ch4',
-                    q: 'Yêu cầu chức năng (Functional Requirements) mô tả điều gì?',
-                    opts: [
-                        'Các dịch vụ hệ thống phải cung cấp và cách hệ thống phản ứng với đầu vào cụ thể.',
-                        'Thời gian phản hồi dưới 2 giây.',
-                        'Ngôn ngữ lập trình và thư viện sử dụng.',
-                        'Chi phí thuê máy chủ.'
-                    ],
-                    ans: 0,
-                    exp: 'Functional Requirements xác định hệ thống LÀM GÌ.'
-                },
-                {
-                    ch: 'ch4',
-                    q: 'Ví dụ nào sau đây là Yêu cầu phi chức năng (Non-functional Requirement)?',
-                    opts: [
-                        'Hệ thống phải phản hồi tìm kiếm trong vòng 1.5 giây với 10.000 người dùng đồng thời.',
-                        'Cho phép sinh viên đăng ký môn học.',
-                        'Người dùng có thể hủy đơn hàng.',
-                        'Quản trị viên có thể thêm tài khoản mới.'
-                    ],
-                    ans: 0,
-                    exp: 'Non-functional Requirements mô tả ràng buộc và chất lượng hệ thống (hiệu năng, bảo mật, độ tin cậy...).'
-                },
-                {
-                    ch: 'ch4',
-                    q: 'Yêu cầu người dùng (User Requirements) nên được viết như thế nào?',
-                    opts: [
-                        'Bằng ngôn ngữ tự nhiên kèm sơ đồ đơn giản để khách hàng không chuyên dễ hiểu.',
-                        'Bằng mã giả và câu lệnh SQL.',
-                        'Bằng mã nguồn hoàn chỉnh.',
-                        'Chỉ bằng thuật ngữ mật mã học.'
-                    ],
-                    ans: 0,
-                    exp: 'User requirements hướng tới khách hàng và người dùng cuối.'
-                },
-                {
-                    ch: 'ch4',
-                    q: 'Bốn hoạt động chính trong quy trình Kỹ nghệ yêu cầu (RE Process) là:',
-                    opts: [
-                        'Elicitation & Analysis, Specification, Validation, Management.',
-                        'Coding, Testing, Deploying, Monitoring.',
-                        'Planning, Hiring, Paying, Auditing.',
-                        'Drawing, Printing, Selling, Retiring.'
-                    ],
-                    ans: 0,
-                    exp: 'Thu thập & phân tích, Đặc tả, Thẩm định và Quản lý yêu cầu.'
-                },
-                {
-                    ch: 'ch4',
-                    q: 'Mục đích của Requirements Validation là gì?',
-                    opts: [
-                        'Đảm bảo yêu cầu đã định nghĩa đầy đủ, nhất quán và đúng với mong muốn thực sự của khách hàng.',
-                        'Triển khai phần mềm lên server thật.',
-                        'Tối ưu tốc độ truy vấn SQL.',
-                        'Viết hướng dẫn cài đặt.'
-                    ],
-                    ans: 0,
-                    exp: 'Validation đảm bảo "building the right system".'
-                },
-                {
-                    ch: 'ch4',
-                    q: 'Trong Use Case Diagram, "Actor" đại diện cho:',
-                    opts: [
-                        'Vai trò (người dùng, hệ thống khác, thiết bị) tương tác trực tiếp với hệ thống.',
-                        'Một bảng trong cơ sở dữ liệu.',
-                        'Một biến toàn cục.',
-                        'Một file CSS.'
-                    ],
-                    ans: 0,
-                    exp: 'Actor nằm ngoài ranh giới hệ thống và tương tác qua các Use Case.'
-                },
-                {
-                    ch: 'ch4',
-                    q: 'Quan hệ A --«include»--> B trong Use Case Diagram có nghĩa là:',
-                    opts: [
-                        'Hành vi của B là bắt buộc và luôn được thực hiện khi A chạy.',
-                        'B là tùy chọn không bắt buộc.',
-                        'A là lớp con của B.',
-                        'B ngăn không cho A chạy.'
-                    ],
-                    ans: 0,
-                    exp: '«include» thể hiện chức năng dùng chung bắt buộc.'
-                },
-                {
-                    ch: 'ch4',
-                    q: 'Quan hệ B --«extend»--> A trong Use Case Diagram có nghĩa là:',
-                    opts: [
-                        'B là hành vi tùy chọn, chỉ mở rộng cho A trong một số điều kiện cụ thể.',
-                        'B bắt buộc luôn chạy trước A.',
-                        'A và B loại trừ lẫn nhau.',
-                        'A là tác nhân ngoài.'
-                    ],
-                    ans: 0,
-                    exp: 'Mũi tên «extend» đi từ use case mở rộng (B) trỏ về base use case (A).'
-                },
-                {
-                    ch: 'ch4',
-                    q: 'Activity Diagram trong UML chủ yếu dùng để mô hình hóa điều gì?',
-                    opts: [
-                        'Luồng công việc (workflow), quy trình nghiệp vụ và xử lý tuần tự/song song.',
-                        'Cấu trúc bảng cơ sở dữ liệu.',
-                        'Sơ đồ mạng vật lý.',
-                        'Thứ tự biên dịch mã nguồn.'
-                    ],
-                    ans: 0,
-                    exp: 'Activity Diagram mô tả động lực của quy trình qua Action, Decision, Fork/Join.'
-                },
-                {
-                    ch: 'ch4',
-                    q: 'Trong Activity Diagram, hình thoi có 1 đầu vào và nhiều đầu ra gắn điều kiện [guard] là:',
-                    opts: [
-                        'Decision node (Nút rẽ nhánh quyết định).',
-                        'Initial node.',
-                        'Fork node.',
-                        'Final node.'
-                    ],
-                    ans: 0,
-                    exp: 'Decision node dùng để rẽ nhánh logic theo điều kiện.'
-                },
-                {
-                    ch: 'ch4',
-                    q: 'Cặp thanh đậm "Fork" và "Join" trong Activity Diagram biểu diễn:',
-                    opts: [
-                        'Các hoạt động chạy đồng thời / song song.',
-                        'Chú thích văn bản.',
-                        'Vòng lặp vô tận.',
-                        'Nút bắt đầu và kết thúc.'
-                    ],
-                    ans: 0,
-                    exp: 'Fork tách luồng song song; Join đồng bộ đợi các luồng song song hoàn tất.'
-                },
-                {
-                    ch: 'ch4',
-                    q: 'Swimlane (Làn bơi) trong Activity Diagram có tác dụng gì?',
-                    opts: [
-                        'Phân nhóm hoạt động để làm rõ ai/bộ phận nào chịu trách nhiệm thực hiện.',
-                        'Tăng tốc độ chương trình.',
-                        'Thay thế nút kết thúc.',
-                        'Đo dung lượng bộ nhớ.'
-                    ],
-                    ans: 0,
-                    exp: 'Swimlane chia biểu đồ theo vai trò (Khách hàng, Hệ thống, Kho...).'
-                },
-
-                // ===== CHAPTER 5: DESIGN =====
-                {
-                    ch: 'ch5_design',
-                    q: 'Mục tiêu thiết kế mô-đun tốt nhất trong Kỹ nghệ phần mềm là:',
-                    opts: [
-                        'High Cohesion (kết dính cao) và Low Coupling (ghép nối thấp).',
-                        'Low Cohesion và High Coupling.',
-                        'High Cohesion và High Coupling.',
-                        'Low Cohesion và Low Coupling.'
-                    ],
-                    ans: 0,
-                    exp: 'Giúp hệ thống dễ bảo trì, dễ hiểu, dễ kiểm thử và tái sử dụng.'
-                },
-                {
-                    ch: 'ch5_design',
-                    q: 'Coupling (Tính ghép nối) đo lường điều gì?',
-                    opts: [
-                        'Mức độ phụ thuộc lẫn nhau giữa các module/class khác nhau.',
-                        'Số dòng code trong một hàm.',
-                        'Tốc độ mạng.',
-                        'Mức độ gắn kết nội bộ trong 1 module.'
-                    ],
-                    ans: 0,
-                    exp: 'Coupling càng thấp thì sửa một module càng ít ảnh hưởng module khác.'
-                },
-                {
-                    ch: 'ch5_design',
-                    q: 'Nguyên tắc tương tác cơ bản trong Kiến trúc phân lớp (Layered Architecture) là:',
-                    opts: [
-                        'Mỗi lớp chỉ giao tiếp trực tiếp với lớp liền kề ngay bên dưới/trên nó.',
-                        'Lớp giao diện truy cập thẳng vào ổ cứng.',
-                        'Gộp tất cả vào 1 file.',
-                        'Tối đa chỉ được có 2 lớp.'
-                    ],
-                    ans: 0,
-                    exp: 'Tách biệt mối quan tâm (UI -> Business -> Data Access -> DB).'
-                },
-                {
-                    ch: 'ch5_design',
-                    q: 'Trong mô hình MVC, thành phần "Controller" có nhiệm vụ gì?',
-                    opts: [
-                        'Tiếp nhận input người dùng, điều phối Model xử lý nghiệp vụ và chọn View hiển thị.',
-                        'Lưu trữ trực tiếp bảng dữ liệu SQL.',
-                        'Chỉ viết mã CSS.',
-                        'Thay thế trình duyệt.'
-                    ],
-                    ans: 0,
-                    exp: 'Controller làm cầu nối điều phối giữa View và Model.'
-                },
-                {
-                    ch: 'ch5_design',
-                    q: 'Kiến trúc Repository phù hợp nhất khi nào?',
-                    opts: [
-                        'Nhiều hệ thống con cần chia sẻ và thao tác trên một kho dữ liệu lớn chung (như IDE, CAD).',
-                        'Ứng dụng chỉ có 1 nút bấm không dữ liệu.',
-                        'Các thành phần không chia sẻ dữ liệu.',
-                        'Trang web HTML tĩnh.'
-                    ],
-                    ans: 0,
-                    exp: 'Repository tập trung dữ liệu tại một kho chung.'
-                },
-                {
-                    ch: 'ch5_design',
-                    q: 'Trong kiến trúc Pipe and Filter, dữ liệu di chuyển như thế nào?',
-                    opts: [
-                        'Qua chuỗi bước xử lý (Filters), đầu ra bước trước là đầu vào bước sau qua đường truyền (Pipes).',
-                        'Bị xóa sau bước đầu tiên.',
-                        'Chạy ngẫu nhiên không thứ tự.',
-                        'Chỉ dùng cho giao diện.'
-                    ],
-                    ans: 0,
-                    exp: 'Phù hợp xử lý dòng dữ liệu và trình biên dịch (compiler).'
-                },
-                {
-                    ch: 'ch5_design',
-                    q: 'Ưu điểm nổi bật của kiến trúc Client-Server là:',
-                    opts: [
-                        'Dữ liệu tập trung dễ quản lý/bảo mật trên Server và phục vụ nhiều Client qua mạng.',
-                        'Không cần mạng vẫn gọi được Server.',
-                        'Server sập mọi Client vẫn chạy đủ chức năng.',
-                        'Không tốn chi phí Server.'
-                    ],
-                    ans: 0,
-                    exp: 'Dễ mở rộng thêm Client và quản trị dữ liệu tập trung.'
-                },
-                {
-                    ch: 'ch5_design',
-                    q: 'Biểu đồ UML nào thể hiện cấu trúc tĩnh (lớp, thuộc tính, phương thức, quan hệ)?',
-                    opts: [
-                        'Class Diagram',
-                        'Sequence Diagram',
-                        'Activity Diagram',
-                        'Use Case Diagram'
-                    ],
-                    ans: 0,
-                    exp: 'Class Diagram mô tả cấu trúc tĩnh hướng đối tượng.'
-                },
-                {
-                    ch: 'ch5_design',
-                    q: 'Khác biệt giữa Aggregation (hình thoi rỗng) và Composition (hình thoi đặc) là:',
-                    opts: [
-                        'Composition gắn bó sống-chết (hủy cha thì con bị hủy theo); Aggregation lỏng lẻo hơn.',
-                        'Aggregation chặt chẽ hơn Composition.',
-                        'Không có khác biệt.',
-                        'Composition chỉ dùng cho giao diện.'
-                    ],
-                    ans: 0,
-                    exp: 'Ví dụ Composition: Nhà-Phòng; Aggregation: Khoa-Giáo viên.'
-                },
-                {
-                    ch: 'ch5_design',
-                    q: 'Sequence Diagram nhấn mạnh vào khía cạnh nào?',
-                    opts: [
-                        'Thứ tự trao đổi thông điệp giữa các đối tượng theo trục thời gian.',
-                        'Cấu trúc thư mục.',
-                        'Chi phí máy chủ.',
-                        'Phân quyền người dùng.'
-                    ],
-                    ans: 0,
-                    exp: 'Trục dọc thể hiện dòng thời gian từ trên xuống dưới.'
-                },
-
-                // ===== CHAPTER 5: SCM =====
-                {
-                    ch: 'ch5_scm',
-                    q: 'Quản lý cấu hình phần mềm (SCM) nhằm mục đích chính là:',
-                    opts: [
-                        'Quản lý sự thay đổi có hệ thống để đảm bảo toàn vẹn, truy vết và tái tạo phiên bản.',
-                        'Thay thế Tester.',
-                        'Chỉ sao lưu ảnh cá nhân.',
-                        'Tăng xung nhịp CPU.'
-                    ],
-                    ans: 0,
-                    exp: 'SCM kiểm soát thay đổi của mã nguồn, tài liệu, cấu hình và thư viện.'
-                },
-                {
-                    ch: 'ch5_scm',
-                    q: 'Bốn hoạt động chính của SCM theo Sommerville là:',
-                    opts: [
-                        'Version Management, System Building, Change Management, Release Management.',
-                        'Design, Coding, Selling, Advertising.',
-                        'Interviews, Surveys, Wireframes, Prototypes.',
-                        'Unit, Integration, System, Acceptance.'
-                    ],
-                    ans: 0,
-                    exp: '4 trụ cột SCM: Quản lý phiên bản, Build, Quản lý thay đổi và Quản lý phát hành.'
-                },
-                {
-                    ch: 'ch5_scm',
-                    q: 'Khái niệm "Baseline" trong SCM là:',
-                    opts: [
-                        'Phiên bản/tập thành phần đã được phê duyệt chính thức làm mốc chuẩn cho các thay đổi sau này.',
-                        'Dòng code đầu tiên.',
-                        'Màu nền giao diện.',
-                        'Ngày kết thúc dự án.'
-                    ],
-                    ans: 0,
-                    exp: 'Mọi thay đổi lên baseline phải đi qua quy trình kiểm soát thay đổi.'
-                },
-                {
-                    ch: 'ch5_scm',
-                    q: 'Khác biệt cốt lõi giữa Git (DVCS) và SVN (CVCS) là:',
-                    opts: [
-                        'Git lưu bản sao đầy đủ repository và lịch sử trên từng máy local; SVN phụ thuộc server trung tâm.',
-                        'Git không có branch/merge.',
-                        'SVN không cần server.',
-                        'Git chỉ chạy trên Windows.'
-                    ],
-                    ans: 0,
-                    exp: 'DVCS cho phép commit, tạo nhánh và xem lịch sử ngay cả khi offline.'
-                },
-                {
-                    ch: 'ch5_scm',
-                    q: 'Thao tác "Branching" trong Git dùng để:',
-                    opts: [
-                        'Tạo dòng phát triển độc lập để làm tính năng/sửa lỗi mà không ảnh hưởng nhánh chính.',
-                        'Xóa lịch sử commit.',
-                        'Biên dịch code sang .exe.',
-                        'Triển khai trực tiếp lên server.'
-                    ],
-                    ans: 0,
-                    exp: 'Branching giúp phát triển song song an toàn trước khi merge.'
-                },
-                {
-                    ch: 'ch5_scm',
-                    q: 'Hiện tượng "Merge Conflict" xảy ra khi nào?',
-                    opts: [
-                        'Hai nhánh cùng chỉnh sửa khác nhau trên cùng một dòng code của cùng một file khi merge.',
-                        'Chỉ khi xóa toàn bộ project.',
-                        'Khi mất mạng Internet.',
-                        'Khi tạo tag mới.'
-                    ],
-                    ans: 0,
-                    exp: 'Cần lập trình viên kiểm tra và giải quyết xung đột thủ công.'
-                },
-                {
-                    ch: 'ch5_scm',
-                    q: 'Trong Change Management, "CCB" là viết tắt của:',
-                    opts: [
-                        'Change Control Board (Hội đồng kiểm soát thay đổi).',
-                        'Code Compilation Buffer.',
-                        'Central Coding Branch.',
-                        'Customer Care Business.'
-                    ],
-                    ans: 0,
-                    exp: 'CCB có thẩm quyền đánh giá, duyệt hoặc từ chối Change Request.'
-                },
-                {
-                    ch: 'ch5_scm',
-                    q: 'Trước khi CCB phê duyệt một Change Request (CR), cần thực hiện bước gì?',
-                    opts: [
-                        'Phân tích tác động (Impact Analysis) về chi phí, thời gian, rủi ro và module ảnh hưởng.',
-                        'Đẩy thẳng lên production.',
-                        'Xóa phiên bản cũ.',
-                        'Không cần đánh giá.'
-                    ],
-                    ans: 0,
-                    exp: 'Impact Analysis giúp đưa ra quyết định chính xác.'
-                },
-                {
-                    ch: 'ch5_scm',
-                    q: 'Hoạt động "System Building" bao gồm:',
-                    opts: [
-                        'Tự động biên dịch, liên kết thư viện đúng phiên bản và đóng gói thành sản phẩm thực thi.',
-                        'Thiết kế logo.',
-                        'Thu thập yêu cầu.',
-                        'Họp Daily Scrum.'
-                    ],
-                    ans: 0,
-                    exp: 'Đảm bảo quá trình đóng gói lặp lại chính xác và nhất quán.'
-                },
-                {
-                    ch: 'ch5_scm',
-                    q: 'Release Management cần lưu trữ những gì cho mỗi bản phát hành?',
-                    opts: [
-                        'Mã nguồn đúng phiên bản (tag), cấu hình, thư viện phụ thuộc, tài liệu và Release Notes.',
-                        'Chỉ mật khẩu máy cá nhân.',
-                        'Chỉ báo cáo tài chính.',
-                        'Xóa sạch phiên bản cũ.'
-                    ],
-                    ans: 0,
-                    exp: 'Để có thể tái tạo (reproduce) chính xác bản phát hành khi cần sửa lỗi.'
-                }
-            ];
-
-            // =========================================================
-            // 3. STATE & STORAGE
-            // =========================================================
-            const HISTORY_KEY = 'se_quiz_history_v3';
-            const CUSTOM_DECKS_KEY = 'se_custom_decks_v3';
-            const THEME_KEY = 'se_quiz_theme_v3';
-            const LANG_KEY = 'se_quiz_lang_v3';
-
-            const state = {
-                lang: 'vi',
-                selectedTopic: 'all',
-                mode: 'practice',
-                count: 20,
-                questions: [],
-                currentIndex: 0,
-                answers: {},
-                flagged: {},
-                timerInterval: null,
-                secondsLeft: 0,
-                reviewFilter: 'all',
-                aiMode: 'generate',
-                confirmCallback: null
-            };
-
-            function $(id) {
-                return document.getElementById(id);
-            }
-
-            function t() {
-                return I18N[state.lang] || I18N.vi;
-            }
-
-            function getTopicTitle(topicId, lang) {
-                const l = lang || state.lang;
-                if (topicId === 'all') return (I18N[l] || I18N.vi).allTopicsTitle;
-                const meta = TOPIC_I18N[topicId];
-                if (meta) return meta.title[l] || meta.title.en || meta.title.vi;
-                const custom = getCustomDecks().find(d => d.id === topicId);
-                return custom ? custom.title : topicId;
-            }
-
-            function getLocalizedQuestion(q, lang) {
-                const l = lang || state.lang;
-                const tr = q.i18n && q.i18n[l];
-                if (tr && tr.q && Array.isArray(tr.opts) && tr.opts.length === q.opts.length) {
-                    return {
-                        q: tr.q,
-                        opts: tr.opts,
-                        exp: tr.exp || q.exp
-                    };
-                }
-                return {
-                    q: q.q,
-                    opts: q.opts,
-                    exp: q.exp
-                };
-            }
-
-            function safeParseJSON(key, fallback) {
-                try {
-                    const raw = localStorage.getItem(key);
-                    return raw ? JSON.parse(raw) : fallback;
-                } catch (err) {
-                    return fallback;
-                }
-            }
-
-            function getHistory() {
-                return safeParseJSON(HISTORY_KEY, []);
-            }
-
-            function saveHistory(entry) {
-                try {
-                    const list = getHistory();
-                    list.unshift(entry);
-                    localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 30)));
-                } catch (err) {}
-            }
-
-            function getCustomDecks() {
-                return safeParseJSON(CUSTOM_DECKS_KEY, []);
-            }
-
-            function saveCustomDecks(decks) {
-                try {
-                    localStorage.setItem(CUSTOM_DECKS_KEY, JSON.stringify(decks));
-                } catch (err) {}
-            }
-
-            function escapeHtml(str) {
-                return String(str)
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&#39;');
-            }
-
-            function shuffleArray(arr) {
-                const copy = arr.slice();
-                for (let i = copy.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    const tmp = copy[i];
-                    copy[i] = copy[j];
-                    copy[j] = tmp;
-                }
-                return copy;
-            }
-
-            // =========================================================
-            // 4. MODAL HELPERS
-            // =========================================================
-            function openModal(id) {
-                const el = $(id);
-                if (el) el.classList.remove('hidden');
-            }
-
-            function closeModal(id) {
-                const el = $(id);
-                if (el) el.classList.add('hidden');
-            }
-
-            function showConfirm(title, desc, onConfirm) {
-                $('confirmTitle').textContent = title;
-                $('confirmDesc').textContent = desc;
-                state.confirmCallback = onConfirm;
-                openModal('confirmModal');
-            }
-
-            // =========================================================
-            // 5. THEME & LANGUAGE APPLICATION
-            // =========================================================
-            function applyTheme(theme) {
-                document.documentElement.setAttribute('data-theme', theme);
-                $('btnThemeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
-                try { localStorage.setItem(THEME_KEY, theme); } catch (err) {}
-            }
-
-            function toggleTheme() {
-                const current = document.documentElement.getAttribute('data-theme') || 'light';
-                applyTheme(current === 'dark' ? 'light' : 'dark');
-            }
-
-            function applyLanguage(lang) {
-                state.lang = I18N[lang] ? lang : 'vi';
-                document.documentElement.setAttribute('lang', state.lang);
-                $('langSelect').value = state.lang;
-                try { localStorage.setItem(LANG_KEY, state.lang); } catch (err) {}
-
-                const tr = t();
-                document.querySelector('.brand-sub').textContent = tr.brandSub;
-                $('btnOpenAi').textContent = tr.openAi;
-                $('btnOpenHistory').textContent = tr.openHistory;
-                $('heroBadge').textContent = tr.heroBadge;
-                $('heroTitle').innerHTML = tr.heroTitle;
-                $('heroDesc').textContent = tr.heroDesc;
-                $('btnStartAll').textContent = tr.startAll;
-                $('topicsSectionTitle').textContent = tr.topicsTitle;
-                $('topicsSectionMeta').textContent = tr.topicsMeta;
-                $('customDecksTitle').textContent = tr.customDecksTitle;
-                $('btnCreateMoreDeck').textContent = tr.createMore;
-
-                $('btnExitQuiz').textContent = tr.exitQuiz;
-                $('quizModeLabel').textContent = state.mode === 'practice' ? tr.modePractice : tr.modeExam;
-                $('btnTopSubmit').textContent = tr.submitQuiz;
-                $('explanationLabel').textContent = tr.explanationLabel;
-                $('btnPrevQuestion').textContent = tr.prevQuestion;
-                $('navPanelTitle').textContent = tr.navPanelTitle;
-                $('navLegend').innerHTML = tr.navLegend.map(x => `<span>${escapeHtml(x)}</span>`).join('');
-
-                $('resultBadge').textContent = tr.resultBadge;
-                $('resultSub').textContent = tr.resultSub;
-                $('btnRetryQuiz').textContent = tr.retryQuiz;
-                $('btnResultHome').textContent = tr.resultHome;
-                $('breakdownTitle').textContent = tr.breakdownTitle;
-                $('breakdownDesc').textContent = tr.breakdownDesc;
-                $('reviewSectionTitle').textContent = tr.reviewTitle;
-                $('btnFilterAll').textContent = tr.filterAll;
-                $('btnFilterWrong').textContent = tr.filterWrong;
-                $('btnFilterCorrect').textContent = tr.filterCorrect;
-
-                $('configModalTitle').textContent = tr.configTitle;
-                $('configTopicLabelHeading').textContent = tr.configTopicHeading;
-                $('configModeHeading').textContent = tr.configModeHeading;
-                $('modePracticeTitle').textContent = tr.modePracticeTitle;
-                $('modePracticeDesc').textContent = tr.modePracticeDesc;
-                $('modeExamTitle').textContent = tr.modeExamTitle;
-                $('modeExamDesc').textContent = tr.modeExamDesc;
-                $('configCountHeading').textContent = tr.configCountHeading;
-                document.querySelectorAll('.count-btn').forEach(btn => {
-                    const c = btn.getAttribute('data-count');
-                    btn.textContent = c === 'all' ? tr.countAll : tr.countSuffix(Number(c));
-                });
-                $('shuffleQuestionsLabel').textContent = tr.shuffleQ;
-                $('shuffleOptionsLabel').textContent = tr.shuffleO;
-                $('btnConfigCancel').textContent = tr.cancel;
-                $('btnConfirmStartQuiz').textContent = tr.startQuiz;
-
-                $('aiModalTitle').textContent = tr.aiTitle;
-                $('aiModalSub').textContent = tr.aiSub;
-                $('aiDeckTitleLabel').textContent = tr.aiDeckTitleLabel;
-                $('aiDeckTitle').placeholder = tr.aiDeckTitlePlaceholder;
-                $('aiOutputLangLabel').textContent = tr.aiOutputLangLabel;
-                $('aiModeLabel').textContent = tr.aiModeLabel;
-                $('aiModeGenTitle').textContent = tr.aiModeGenTitle;
-                $('aiModeGenDesc').textContent = tr.aiModeGenDesc;
-                $('aiModeParseTitle').textContent = tr.aiModeParseTitle;
-                $('aiModeParseDesc').textContent = tr.aiModeParseDesc;
-                $('aiCountLabel').textContent = tr.aiCountLabel;
-                $('aiDiffLabel').textContent = tr.aiDiffLabel;
-                const diffOpts = $('aiDifficulty').options;
-                if (diffOpts.length >= 3) {
-                    diffOpts[0].textContent = tr.diffEasy;
-                    diffOpts[1].textContent = tr.diffMed;
-                    diffOpts[2].textContent = tr.diffHard;
-                }
-                $('dropzoneTitle').textContent = tr.dropzoneTitle;
-                $('dropzoneSub').innerHTML = tr.dropzoneSub;
-                $('aiPasteLabel').textContent = tr.aiPasteLabel;
-                $('aiPastePlaceholder').placeholder = tr.aiPastePlaceholder;
-                updateCharCount();
-                $('aiLoadingTitle').textContent = tr.aiLoadingTitle;
-                $('aiLoadingSub').textContent = tr.aiLoadingSub;
-                $('btnAiClose').textContent = tr.close;
-                $('btnAiSubmit').textContent = tr.aiSubmit;
-
-                $('historyModalTitle').textContent = tr.historyTitle;
-                $('btnClearHistory').textContent = tr.clearHistory;
-                $('btnHistoryClose').textContent = tr.close;
-
-                $('confirmTitle').textContent = tr.confirmTitle;
-                $('btnConfirmCancel').textContent = tr.cancel;
-                $('btnConfirmOk').textContent = tr.confirmOk;
-
-                updateHomeStats();
-                renderTopics();
-                renderCustomDecks();
-
-                if (!$('quizView').classList.contains('hidden') && state.questions.length > 0) {
-                    $('quizTitle').textContent = getTopicTitle(state.selectedTopic);
-                    renderQuestion();
-                    renderNavigator();
-                }
-                if (!$('resultView').classList.contains('hidden') && state.questions.length > 0) {
-                    renderReview(state.reviewFilter);
-                }
-            }
-
-            // =========================================================
-            // 6. HOME RENDERING
-            // =========================================================
-            function getQuestionPool(topicId) {
-                if (topicId === 'all') return QUESTION_BANK.slice();
-                const custom = getCustomDecks().find(d => d.id === topicId);
-                if (custom && Array.isArray(custom.questions)) return custom.questions.slice();
-                return QUESTION_BANK.filter(q => q.ch === topicId);
-            }
-
-            function updateHomeStats() {
-                const history = getHistory();
-                const best = history.length ? Math.max(...history.map(h => h.percent)) + '%' : '--%';
-                $('homeStatsText').textContent = t().homeStats(history.length, best);
-            }
-
-            function renderTopics() {
-                const grid = $('topicsGrid');
-                const history = getHistory();
-                const tr = t();
-                grid.innerHTML = TOPICS.map(topic => {
-                    const meta = TOPIC_I18N[topic.id];
-                    const title = meta ? (meta.title[state.lang] || meta.title.en || meta.title.vi) : topic.title;
-                    const desc = meta ? (meta.desc[state.lang] || meta.desc.en || meta.desc.vi) : topic.desc;
-                    const count = QUESTION_BANK.filter(q => q.ch === topic.id).length;
-                    const attempts = history.filter(h => h.topicId === topic.id);
-                    const best = attempts.length ? Math.max(...attempts.map(h => h.percent)) + '%' : tr.notAttempted;
-                    return `
-                        <div class="card clickable" data-topic-id="${topic.id}">
-                            <div>
-                                <div class="card-top">
-                                    <div class="card-icon">${topic.icon}</div>
-                                    <span class="pill">${escapeHtml(topic.badge)}</span>
-                                </div>
-                                <h3>${escapeHtml(title)}</h3>
-                                <p>${escapeHtml(desc)}</p>
-                            </div>
-                            <div class="card-foot">
-                                <span>${count} ${escapeHtml(tr.questionsUnit)}</span>
-                                <span style="color:var(--primary);">${escapeHtml(tr.bestScore(best))}</span>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-
-                grid.querySelectorAll('[data-topic-id]').forEach(card => {
-                    card.addEventListener('click', () => openConfigModal(card.getAttribute('data-topic-id')));
-                });
-            }
-
-            function renderCustomDecks() {
-                const decks = getCustomDecks();
-                const section = $('customDecksSection');
-                const grid = $('customDecksGrid');
-                const tr = t();
-
-                if (decks.length === 0) {
-                    section.classList.add('hidden');
-                    return;
-                }
-                section.classList.remove('hidden');
-                const history = getHistory();
-
-                grid.innerHTML = decks.map(d => {
-                    const attempts = history.filter(h => h.topicId === d.id);
-                    const best = attempts.length ? Math.max(...attempts.map(h => h.percent)) + '%' : tr.notAttempted;
-                    return `
-                        <div class="card">
-                            <div class="clickable" data-custom-open="${escapeHtml(d.id)}" style="cursor:pointer;">
-                                <div class="card-top">
-                                    <div class="card-icon">✨</div>
-                                    <span class="pill pill-primary">${escapeHtml(tr.aiDeckBadge)}</span>
-                                </div>
-                                <h3>${escapeHtml(d.title)}</h3>
-                                <p>${escapeHtml(d.createdAt || '')}</p>
-                            </div>
-                            <div class="card-foot">
-                                <span>${d.questions.length} ${escapeHtml(tr.questionsUnit)} • ${escapeHtml(tr.bestScore(best))}</span>
-                                <button type="button" class="btn btn-danger btn-sm" data-custom-del="${escapeHtml(d.id)}">${escapeHtml(tr.deleteBtn)}</button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-
-                grid.querySelectorAll('[data-custom-open]').forEach(el => {
-                    el.addEventListener('click', () => openConfigModal(el.getAttribute('data-custom-open')));
-                });
-
-                grid.querySelectorAll('[data-custom-del]').forEach(btn => {
-                    btn.addEventListener('click', e => {
-                        e.stopPropagation();
-                        const deckId = btn.getAttribute('data-custom-del');
-                        showConfirm(tr.deleteDeckTitle, tr.deleteDeckDesc, () => {
-                            saveCustomDecks(getCustomDecks().filter(d => d.id !== deckId));
-                            renderCustomDecks();
-                        });
-                    });
-                });
-            }
-
-            function goHome() {
-                clearInterval(state.timerInterval);
-                $('quizView').classList.add('hidden');
-                $('resultView').classList.add('hidden');
-                $('homeView').classList.remove('hidden');
-                applyLanguage(state.lang);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-
-            // =========================================================
-            // 7. QUIZ CONFIG, START & RENDERING
-            // =========================================================
-            function openConfigModal(topicId) {
-                state.selectedTopic = topicId;
-                const title = getTopicTitle(topicId);
-                const poolLen = getQuestionPool(topicId).length;
-                $('configTopicLabel').textContent = `${title} ${t().configPoolSuffix(poolLen)}`;
-                openModal('configModal');
-            }
-
-            function selectMode(mode) {
-                state.mode = mode;
-                $('modePracticeBtn').classList.toggle('active', mode === 'practice');
-                $('modeExamBtn').classList.toggle('active', mode === 'exam');
-            }
-
-            function selectCount(count) {
-                state.count = count;
-                document.querySelectorAll('.count-btn').forEach(btn => {
-                    const active = btn.getAttribute('data-count') === String(count);
-                    btn.classList.toggle('btn-primary', active);
-                });
-            }
-
-            function startQuiz() {
-                closeModal('configModal');
-                let pool = getQuestionPool(state.selectedTopic);
-                if (pool.length === 0) return;
-
-                if ($('shuffleQuestions').checked) pool = shuffleArray(pool);
-                if (state.count !== 'all') pool = pool.slice(0, Math.min(Number(state.count), pool.length));
-
-                const doShuffleOpts = $('shuffleOptions').checked;
-                state.questions = pool.map(q => {
-                    const indices = q.opts.map((_, idx) => idx);
-                    const order = doShuffleOpts ? shuffleArray(indices) : indices;
-                    return {
-                        raw: q,
-                        ch: q.ch,
-                        order,
-                        correctPos: order.indexOf(q.ans)
-                    };
-                });
-
-                state.currentIndex = 0;
-                state.answers = {};
-                state.flagged = {};
-
-                $('homeView').classList.add('hidden');
-                $('resultView').classList.add('hidden');
-                $('quizView').classList.remove('hidden');
-
-                $('quizTitle').textContent = getTopicTitle(state.selectedTopic);
-                $('quizModeLabel').textContent = state.mode === 'practice' ? t().modePractice : t().modeExam;
-
-                clearInterval(state.timerInterval);
-                if (state.mode === 'exam') {
-                    state.secondsLeft = state.questions.length * 45;
-                    $('timerBox').classList.remove('hidden');
-                    updateTimerDisplay();
-                    state.timerInterval = setInterval(() => {
-                        state.secondsLeft -= 1;
-                        updateTimerDisplay();
-                        if (state.secondsLeft <= 0) {
-                            clearInterval(state.timerInterval);
-                            submitQuiz();
-                        }
-                    }, 1000);
-                } else {
-                    $('timerBox').classList.add('hidden');
-                }
-
-                renderQuestion();
-                renderNavigator();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-
-            function updateTimerDisplay() {
-                const safe = Math.max(0, state.secondsLeft);
-                const m = String(Math.floor(safe / 60)).padStart(2, '0');
-                const s = String(safe % 60).padStart(2, '0');
-                $('timerDisplay').textContent = `${m}:${s}`;
-            }
-
-            function renderQuestion() {
-                const item = state.questions[state.currentIndex];
-                const loc = getLocalizedQuestion(item.raw, state.lang);
-                const total = state.questions.length;
-                const topicMeta = TOPIC_I18N[item.ch];
-                const tr = t();
-
-                $('questionChapterBadge').textContent = topicMeta ? topicMeta.badge : tr.aiDeckBadge;
-                $('questionProgressText').textContent = tr.questionOf(state.currentIndex + 1, total);
-                $('answeredCountText').textContent = tr.answeredCount(Object.keys(state.answers).length, total);
-                $('progressFill').style.width = `${((state.currentIndex + 1) / total) * 100}%`;
-                $('questionText').textContent = loc.q;
-                $('btnFlagQuestion').textContent = state.flagged[state.currentIndex] ? tr.flagged : tr.flag;
-
-                const letters = ['A', 'B', 'C', 'D'];
-                const userAns = state.answers[state.currentIndex];
-                const hasAnswered = userAns !== undefined;
-
-                const container = $('optionsContainer');
-                container.innerHTML = item.order.map((rawIdx, pos) => {
-                    let cls = 'option-btn';
-                    if (state.mode === 'practice' && hasAnswered) {
-                        if (pos === item.correctPos) cls += ' correct';
-                        else if (pos === userAns && pos !== item.correctPos) cls += ' wrong';
-                    } else if (userAns === pos) {
-                        cls += ' selected';
-                    }
-                    return `
-                        <button type="button" class="${cls}" data-opt-pos="${pos}">
-                            <span class="option-key">${letters[pos] || pos + 1}</span>
-                            <span>${escapeHtml(loc.opts[rawIdx])}</span>
-                        </button>
-                    `;
-                }).join('');
-
-                container.querySelectorAll('[data-opt-pos]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        state.answers[state.currentIndex] = Number(btn.getAttribute('data-opt-pos'));
-                        renderQuestion();
-                        renderNavigator();
-                    });
-                });
-
-                if (state.mode === 'practice' && hasAnswered) {
-                    $('explanationBox').classList.remove('hidden');
-                    $('explanationText').textContent = ' ' + loc.exp;
-                } else {
-                    $('explanationBox').classList.add('hidden');
-                }
-
-                $('btnPrevQuestion').disabled = state.currentIndex === 0;
-                $('btnNextQuestion').textContent = state.currentIndex === total - 1 ? tr.submitBtn : tr.nextQuestion;
-            }
-
-            function renderNavigator() {
-                const grid = $('navigatorGrid');
-                grid.innerHTML = state.questions.map((item, idx) => {
-                    let cls = 'nav-dot';
-                    const ans = state.answers[idx];
-                    if (ans !== undefined) {
-                        if (state.mode === 'practice') cls += ans === item.correctPos ? ' correct' : ' wrong';
-                        else cls += ' answered';
-                    }
-                    if (state.flagged[idx]) cls += ' flagged';
-                    if (idx === state.currentIndex) cls += ' current';
-                    return `<button type="button" class="${cls}" data-nav-idx="${idx}">${idx + 1}</button>`;
-                }).join('');
-
-                grid.querySelectorAll('[data-nav-idx]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        state.currentIndex = Number(btn.getAttribute('data-nav-idx'));
-                        renderQuestion();
-                        renderNavigator();
-                    });
-                });
-            }
-
-            function confirmSubmitQuiz() {
-                const unanswered = state.questions.length - Object.keys(state.answers).length;
-                showConfirm(t().submitConfirmTitle, t().submitConfirmDesc(unanswered), submitQuiz);
-            }
-
-            function submitQuiz() {
-                clearInterval(state.timerInterval);
-                const tr = t();
-
-                let correct = 0;
-                const chStats = {};
-                state.questions.forEach((item, idx) => {
-                    if (!chStats[item.ch]) chStats[item.ch] = { total: 0, correct: 0 };
-                    chStats[item.ch].total += 1;
-                    if (state.answers[idx] === item.correctPos) {
-                        correct += 1;
-                        chStats[item.ch].correct += 1;
-                    }
-                });
-
-                const total = state.questions.length;
-                const percent = total ? Math.round((correct / total) * 100) : 0;
-
-                saveHistory({
-                    date: new Date().toLocaleString(),
-                    topicId: state.selectedTopic,
-                    topicTitle: getTopicTitle(state.selectedTopic, 'en'),
-                    mode: state.mode,
-                    correct,
-                    total,
-                    percent
-                });
-
-                $('quizView').classList.add('hidden');
-                $('resultView').classList.remove('hidden');
-
-                $('resultPercent').textContent = `${percent}%`;
-                $('resultFraction').textContent = `${correct} / ${total}`;
-                $('resultHeadline').textContent =
-                    percent >= 90 ? tr.headlineHigh :
-                    percent >= 70 ? tr.headlineGood :
-                    percent >= 50 ? tr.headlineMid : tr.headlineLow;
-
-                $('chapterBreakdown').innerHTML = Object.entries(chStats).map(([chId, s]) => {
-                    const p = Math.round((s.correct / s.total) * 100);
-                    const color = p >= 75 ? 'var(--success)' : (p >= 50 ? 'var(--warning)' : 'var(--danger)');
-                    return `
-                        <div style="padding:0.85rem;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);">
-                            <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;">
-                                <span>${escapeHtml(getTopicTitle(chId))}</span>
-                                <span>${s.correct}/${s.total} (${p}%)</span>
-                            </div>
-                            <div class="bar-track">
-                                <div class="bar-fill" style="width:${p}%;background:${color};"></div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-
-                renderReview('all');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-
-            function renderReview(filter) {
-                state.reviewFilter = filter;
-                const tr = t();
-                $('btnFilterAll').classList.toggle('btn-primary', filter === 'all');
-                $('btnFilterWrong').classList.toggle('btn-primary', filter === 'wrong');
-                $('btnFilterCorrect').classList.toggle('btn-primary', filter === 'correct');
-
-                const letters = ['A', 'B', 'C', 'D'];
-                const items = state.questions
-                    .map((item, idx) => ({ item, idx, userAns: state.answers[idx] }))
-                    .filter(entry => {
-                        const ok = entry.userAns === entry.item.correctPos;
-                        if (filter === 'wrong') return !ok;
-                        if (filter === 'correct') return ok;
-                        return true;
-                    });
-
-                const list = $('reviewList');
-                if (items.length === 0) {
-                    list.innerHTML = `<div class="card"><p style="margin:0;text-align:center;">${escapeHtml(tr.noReviewItems)}</p></div>`;
-                    return;
-                }
-
-                list.innerHTML = items.map(({ item, idx, userAns }) => {
-                    const loc = getLocalizedQuestion(item.raw, state.lang);
-                    const ok = userAns === item.correctPos;
-                    const badge = ok
-                        ? `<span class="pill pill-success">${escapeHtml(tr.correctBadge)}</span>`
-                        : `<span class="pill pill-danger">${escapeHtml(userAns === undefined ? tr.unansweredBadge : tr.wrongBadge)}</span>`;
-                    const userLine = (!ok && userAns !== undefined)
-                        ? `<div style="color:var(--danger);font-size:0.86rem;margin-bottom:0.25rem;"><strong>${escapeHtml(tr.yourAnswer)}</strong> ${letters[userAns]}. ${escapeHtml(loc.opts[item.order[userAns]])}</div>`
-                        : '';
-                    const correctText = loc.opts[item.order[item.correctPos]];
-                    return `
-                        <div class="review-item ${ok ? 'is-correct' : 'is-wrong'}">
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
-                                <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">${escapeHtml(tr.questionOf(idx + 1, state.questions.length))}</span>
-                                ${badge}
-                            </div>
-                            <div style="font-weight:700;margin-bottom:0.55rem;">${escapeHtml(loc.q)}</div>
-                            ${userLine}
-                            <div style="color:var(--success);font-size:0.86rem;margin-bottom:0.55rem;"><strong>${escapeHtml(tr.correctAnswer)}</strong> ${letters[item.correctPos]}. ${escapeHtml(correctText)}</div>
-                            <div style="font-size:0.83rem;color:var(--text-muted);background:var(--surface-2);padding:0.65rem 0.85rem;border-radius:10px;"><strong>${escapeHtml(tr.explanationLabel)}</strong> ${escapeHtml(loc.exp)}</div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            // =========================================================
-            // 8. HISTORY MODAL
-            // =========================================================
-            function openHistoryModal() {
-                const list = getHistory();
-                const container = $('historyList');
-                const tr = t();
-                if (list.length === 0) {
-                    container.innerHTML = `<p style="text-align:center;color:var(--text-muted);padding:1.5rem 0;">${escapeHtml(tr.historyEmpty)}</p>`;
-                } else {
-                    container.innerHTML = list.map(h => `
-                        <div style="padding:0.85rem;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
-                            <div>
-                                <div style="font-weight:700;font-size:0.9rem;">${escapeHtml(getTopicTitle(h.topicId) || h.topicTitle)}</div>
-                                <div style="font-size:0.74rem;color:var(--text-muted);">${escapeHtml(h.date)} • ${escapeHtml(h.mode === 'practice' ? tr.modePractice : tr.modeExam)}</div>
-                            </div>
-                            <div style="text-align:right;">
-                                <div style="font-weight:900;color:${h.percent >= 70 ? 'var(--success)' : 'var(--warning)'};">${h.percent}%</div>
-                                <div style="font-size:0.74rem;color:var(--text-muted);">${h.correct}/${h.total}</div>
-                            </div>
-                        </div>
-                    `).join('');
-                }
-                openModal('historyModal');
-            }
-
-            // =========================================================
-            // 9. AI GENERATOR & LAZY MAMMOTH.JS LOADER
-            // =========================================================
-            function selectAiMode(mode) {
-                state.aiMode = mode;
-                $('aiModeGenBtn').classList.toggle('active', mode === 'generate');
-                $('aiModeParseBtn').classList.toggle('active', mode === 'parse');
-                $('aiGenOptions').classList.toggle('hidden', mode !== 'generate');
-            }
-
-            function showAiError(msg) {
-                const box = $('aiErrorBox');
-                box.textContent = msg;
-                box.classList.remove('hidden');
-            }
-
-            function updateCharCount() {
-                $('charCountLabel').textContent = t().charCount($('aiSourceText').value.length);
-            }
-
-            function loadMammothLazily() {
-                return new Promise((resolve, reject) => {
-                    if (window.mammoth && typeof window.mammoth.extractRawText === 'function') {
-                        resolve(window.mammoth);
-                        return;
-                    }
-                    const script = document.createElement('script');
-                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';
-                    script.async = true;
-                    script.onload = () => window.mammoth ? resolve(window.mammoth) : reject(new Error('mammoth'));
-                    script.onerror = () => reject(new Error('network'));
-                    document.head.appendChild(script);
-                });
-            }
-
-            async function handleUploadedFile(file) {
-                $('aiErrorBox').classList.add('hidden');
-                const ext = (file.name.split('.').pop() || '').toLowerCase();
-                const nameEl = $('uploadedFileName');
-                const tr = t();
-
-                try {
-                    let text = '';
-                    if (ext === 'docx') {
-                        try {
-                            const mammothLib = await loadMammothLazily();
-                            const buf = await file.arrayBuffer();
-                            const res = await mammothLib.extractRawText({ arrayBuffer: buf });
-                            text = res.value || '';
-                        } catch (libErr) {
-                            showAiError(tr.errMammoth);
-                            return;
-                        }
-                    } else if (ext === 'txt' || ext === 'md') {
-                        text = await file.text();
-                    } else {
-                        showAiError(tr.errFormat);
-                        return;
-                    }
-
-                    if (!text.trim()) {
-                        showAiError(tr.errEmptyFile);
-                        return;
-                    }
-
-                    $('aiSourceText').value = text.trim();
-                    updateCharCount();
-                    nameEl.textContent = tr.fileLoaded(file.name);
-                    nameEl.classList.remove('hidden');
-                    if (!$('aiDeckTitle').value.trim()) {
-                        $('aiDeckTitle').value = file.name.replace(/\.[^/.]+$/, '');
-                    }
-                } catch (err) {
-                    showAiError(tr.errReadFile);
-                }
-            }
-
-            async function fetchWithRetry(url, options, retries = 3) {
-                let delay = 1000;
-                for (let i = 0; i <= retries; i++) {
-                    const res = await fetch(url, options);
-                    if (res.ok) return res;
-                    if (i === retries) throw new Error(`HTTP ${res.status}`);
-                    await new Promise(r => setTimeout(r, delay));
-                    delay *= 2;
-                }
-            }
-
-            async function processWithAI() {
-                $('aiErrorBox').classList.add('hidden');
-                const tr = t();
-                const rawText = $('aiSourceText').value.trim();
-
-                if (rawText.length < 25) return showAiError(tr.errShortText);
-                if (rawText.length > 35000) return showAiError(tr.errLongText);
-
-                const outLang = $('aiOutputLang').value;
-                const langMap = {
-                    vi: 'Vietnamese',
-                    en: 'English',
-                    ja: 'Japanese',
-                    ko: 'Korean',
-                    zh: 'Simplified Chinese'
-                };
-                const langInstruction = outLang === 'auto'
-                    ? 'Match the language of the source material.'
-                    : `Write all questions, options, and explanations in ${langMap[outLang] || 'English'}.`;
-
-                const title = $('aiDeckTitle').value.trim() || `${tr.aiDeckBadge} (${new Date().toLocaleDateString()})`;
-                const count = $('aiQuestionCount').value;
-                const diff = $('aiDifficulty').value;
-
-                const prompt = state.aiMode === 'generate'
-                    ? `${langInstruction} Based on the material below, create ${count} 4-option multiple-choice questions at "${diff}" difficulty. ans is 0-3, exp is a concise explanation.\n\nMaterial:\n${rawText}`
-                    : `${langInstruction} Extract all multiple-choice questions from the text below into a JSON array (4 options, ans 0-3, exp concise explanation). If no answer is marked, pick the best answer.\n\nText:\n${rawText}`;
-
-                const payload = {
-                    contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                    generationConfig: {
-                        responseMimeType: 'application/json',
-                        responseSchema: {
-                            type: 'ARRAY',
-                            items: {
-                                type: 'OBJECT',
-                                properties: {
-                                    q: { type: 'STRING' },
-                                    opts: { type: 'ARRAY', items: { type: 'STRING' } },
-                                    ans: { type: 'INTEGER' },
-                                    exp: { type: 'STRING' }
-                                },
-                                propertyOrdering: ['q', 'opts', 'ans', 'exp']
-                            }
-                        }
-                    }
-                };
-
-                const GEMINI_API = '';
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${GEMINI_API}`;
-
-                $('aiLoadingBox').classList.remove('hidden');
-                $('btnAiSubmit').disabled = true;
-
-                try {
-                    const response = await fetchWithRetry(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    const data = await response.json();
-                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (!text) throw new Error('Empty response');
-
-                    const parsed = JSON.parse(text);
-                    const deckId = 'custom_' + Date.now();
-                    const questions = (Array.isArray(parsed) ? parsed : [])
-                        .filter(item => item && item.q && Array.isArray(item.opts) && item.opts.length >= 2)
-                        .map(item => {
-                            const opts = item.opts.slice(0, 4).map(String);
-                            const ans = Math.max(0, Math.min(opts.length - 1, Number(item.ans) || 0));
-                            return {
-                                ch: deckId,
-                                q: String(item.q),
-                                opts,
-                                ans,
-                                exp: item.exp ? String(item.exp) : ''
-                            };
-                        });
-
-                    if (questions.length === 0) throw new Error('No valid questions');
-
-                    const decks = getCustomDecks();
-                    decks.unshift({
-                        id: deckId,
-                        title,
-                        createdAt: new Date().toLocaleString(),
-                        questions
-                    });
-                    saveCustomDecks(decks);
-
-                    closeModal('aiModal');
-                    renderCustomDecks();
-                    state.selectedTopic = deckId;
-                    state.count = 'all';
-                    state.mode = 'practice';
-                    startQuiz();
-                } catch (err) {
-                    showAiError(tr.errAi);
-                } finally {
-                    $('aiLoadingBox').classList.add('hidden');
-                    $('btnAiSubmit').disabled = false;
-                }
-            }
-
-            // =========================================================
-            // 10. INITIALIZE & BIND EVENTS
-            // =========================================================
-            document.addEventListener('DOMContentLoaded', () => {
-                let savedTheme = 'light';
-                let savedLang = 'vi';
-                try {
-                    savedTheme = localStorage.getItem(THEME_KEY) ||
-                        (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-                    savedLang = localStorage.getItem(LANG_KEY) || 'vi';
-                } catch (err) {}
-
-                applyTheme(savedTheme);
-                selectCount(20);
-                applyLanguage(savedLang);
-
-                $('langSelect').addEventListener('change', e => applyLanguage(e.target.value));
-                $('btnBrandHome').addEventListener('click', goHome);
-                $('btnThemeToggle').addEventListener('click', toggleTheme);
-                $('btnOpenHistory').addEventListener('click', openHistoryModal);
-                $('btnOpenAi').addEventListener('click', () => {
-                    $('aiErrorBox').classList.add('hidden');
-                    $('aiLoadingBox').classList.add('hidden');
-                    openModal('aiModal');
-                });
-                $('btnCreateMoreDeck').addEventListener('click', () => openModal('aiModal'));
-                $('btnStartAll').addEventListener('click', () => openConfigModal('all'));
-
-                document.querySelectorAll('[data-close]').forEach(btn => {
-                    btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
-                });
-                document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-                    backdrop.addEventListener('click', e => {
-                        if (e.target === backdrop) backdrop.classList.add('hidden');
-                    });
-                });
-
-                $('modePracticeBtn').addEventListener('click', () => selectMode('practice'));
-                $('modeExamBtn').addEventListener('click', () => selectMode('exam'));
-                document.querySelectorAll('.count-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const val = btn.getAttribute('data-count');
-                        selectCount(val === 'all' ? 'all' : Number(val));
-                    });
-                });
-                $('btnConfirmStartQuiz').addEventListener('click', startQuiz);
-
-                $('btnExitQuiz').addEventListener('click', () => {
-                    showConfirm(t().exitConfirmTitle, t().exitConfirmDesc, goHome);
-                });
-                $('btnTopSubmit').addEventListener('click', confirmSubmitQuiz);
-                $('btnFlagQuestion').addEventListener('click', () => {
-                    state.flagged[state.currentIndex] = !state.flagged[state.currentIndex];
-                    renderQuestion();
-                    renderNavigator();
-                });
-                $('btnPrevQuestion').addEventListener('click', () => {
-                    if (state.currentIndex > 0) {
-                        state.currentIndex -= 1;
-                        renderQuestion();
-                        renderNavigator();
-                    }
-                });
-                $('btnNextQuestion').addEventListener('click', () => {
-                    if (state.currentIndex === state.questions.length - 1) confirmSubmitQuiz();
-                    else {
-                        state.currentIndex += 1;
-                        renderQuestion();
-                        renderNavigator();
-                    }
-                });
-
-                $('btnRetryQuiz').addEventListener('click', startQuiz);
-                $('btnResultHome').addEventListener('click', goHome);
-                $('btnFilterAll').addEventListener('click', () => renderReview('all'));
-                $('btnFilterWrong').addEventListener('click', () => renderReview('wrong'));
-                $('btnFilterCorrect').addEventListener('click', () => renderReview('correct'));
-
-                $('btnClearHistory').addEventListener('click', () => {
-                    try { localStorage.removeItem(HISTORY_KEY); } catch (err) {}
-                    openHistoryModal();
-                    renderTopics();
-                    updateHomeStats();
-                });
-                $('btnConfirmOk').addEventListener('click', () => {
-                    closeModal('confirmModal');
-                    if (typeof state.confirmCallback === 'function') {
-                        const fn = state.confirmCallback;
-                        state.confirmCallback = null;
-                        fn();
-                    }
-                });
-
-                $('aiModeGenBtn').addEventListener('click', () => selectAiMode('generate'));
-                $('aiModeParseBtn').addEventListener('click', () => selectAiMode('parse'));
-                $('aiSourceText').addEventListener('input', updateCharCount);
-                $('btnAiSubmit').addEventListener('click', processWithAI);
-
-                const dz = $('dropzone');
-                const fileInput = $('fileInput');
-                dz.addEventListener('click', () => fileInput.click());
-                fileInput.addEventListener('change', e => {
-                    const file = e.target.files && e.target.files[0];
-                    if (file) handleUploadedFile(file);
-                });
-                ['dragenter', 'dragover'].forEach(ev => {
-                    dz.addEventListener(ev, e => {
-                        e.preventDefault();
-                        dz.classList.add('dragover');
-                    });
-                });
-                ['dragleave', 'drop'].forEach(ev => {
-                    dz.addEventListener(ev, e => {
-                        e.preventDefault();
-                        dz.classList.remove('dragover');
-                    });
-                });
-                dz.addEventListener('drop', e => {
-                    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-                    if (file) handleUploadedFile(file);
-                });
-            });
-        })();
-    </script>
+  </div>
+
+  <div id="importModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="row">
+        <h3 id="importTitle" style="margin:0;"></h3>
+        <button data-close="importModal" type="button">✕</button>
+      </div>
+      <div style="margin-top:12px;display:grid;gap:10px;">
+        <input id="deckNameInput" type="text" placeholder="Tên bộ đề / Deck name" />
+        <input id="fileInput" type="file" accept=".docx,.txt,.md" />
+        <textarea id="sourceText" placeholder="Dán nội dung tài liệu hoặc câu hỏi trắc nghiệm..."></textarea>
+        <div class="row">
+          <select id="aiLangSelect">
+            <option value="auto">Auto</option>
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="zh">中文</option>
+          </select>
+          <input id="apiKeyInput" type="password" placeholder="Gemini API Key (tuỳ chọn)" style="flex:1;min-width:180px;" />
+        </div>
+        <div class="row">
+          <button id="localParseBtn" type="button"></button>
+          <button id="aiGenerateBtn" class="primary" type="button"></button>
+        </div>
+        <div id="importStatus" class="muted"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      vi: {
+        title: "Kỹ nghệ Phần mềm (Sommerville 10e)",
+        sub: "Chọn chương hoặc bộ đề để bắt đầu làm bài.",
+        practice: "Luyện tập",
+        exam: "Thi thử",
+        custom: "Bộ đề của bạn",
+        back: "Trang chủ",
+        prev: "Câu trước",
+        next: "Câu sau",
+        submit: "Nộp bài",
+        result: "Kết quả bài làm",
+        history: "Lịch sử làm bài",
+        importTitle: "Nhập File (.docx/.txt) hoặc AI tạo đề",
+        localParse: "Tách nhanh từ văn bản",
+        aiGen: "Tạo bằng Gemini AI",
+        noHistory: "Chưa có lịch sử làm bài.",
+        emptySource: "Vui lòng chọn file hoặc dán nội dung trước."
+      },
+      en: {
+        title: "Software Engineering (Sommerville 10e)",
+        sub: "Pick a chapter or custom deck to start.",
+        practice: "Practice",
+        exam: "Exam",
+        custom: "Your Decks",
+        back: "Home",
+        prev: "Previous",
+        next: "Next",
+        submit: "Submit",
+        result: "Quiz Result",
+        history: "Attempt History",
+        importTitle: "Import (.docx/.txt) or AI Generator",
+        localParse: "Quick Local Parse",
+        aiGen: "Generate with Gemini AI",
+        noHistory: "No attempts yet.",
+        emptySource: "Please upload a file or paste text first."
+      },
+      ja: {
+        title: "ソフトウェア工学（Sommerville 第10版）",
+        sub: "章またはデッキを選んで開始してください。",
+        practice: "練習",
+        exam: "模試",
+        custom: "マイデッキ",
+        back: "ホーム",
+        prev: "前へ",
+        next: "次へ",
+        submit: "提出",
+        result: "結果",
+        history: "履歴",
+        importTitle: "ファイル読込 / AI問題作成",
+        localParse: "ローカル抽出",
+        aiGen: "Gemini AIで作成",
+        noHistory: "履歴はありません。",
+        emptySource: "ファイルを選択するかテキストを入力してください。"
+      },
+      ko: {
+        title: "소프트웨어 공학 (Sommerville 10판)",
+        sub: "단원 또는 세트를 선택해 시작하세요.",
+        practice: "연습",
+        exam: "모의고사",
+        custom: "내 세트",
+        back: "홈",
+        prev: "이전",
+        next: "다음",
+        submit: "제출",
+        result: "결과",
+        history: "기록",
+        importTitle: "파일 가져오기 / AI 문제 생성",
+        localParse: "빠른 추출",
+        aiGen: "Gemini AI 생성",
+        noHistory: "기록이 없습니다.",
+        emptySource: "파일을 선택하거나 텍스트를 입력하세요."
+      },
+      zh: {
+        title: "软件工程（Sommerville 第10版）",
+        sub: "选择章节或题库开始作答。",
+        practice: "练习",
+        exam: "模拟考",
+        custom: "我的题库",
+        back: "首页",
+        prev: "上一题",
+        next: "下一题",
+        submit: "交卷",
+        result: "成绩单",
+        history: "作答记录",
+        importTitle: "导入文件 / AI 出题",
+        localParse: "本地解析",
+        aiGen: "Gemini AI 生成",
+        noHistory: "暂无记录。",
+        emptySource: "请先上传文件或粘贴文本。"
+      }
+    };
+
+    const CHAPTERS = [
+      { id: "ch1", name: { vi: "Ch.1 Giới thiệu", en: "Ch.1 Introduction", ja: "第1章 概要", ko: "1장 소개", zh: "第1章 绪论" } },
+      { id: "ch2", name: { vi: "Ch.2 Yêu cầu", en: "Ch.2 Requirements", ja: "第2章 要件", ko: "2장 요구사항", zh: "第2章 需求" } },
+      { id: "ch3", name: { vi: "Ch.3 Quy trình", en: "Ch.3 Process", ja: "第3章 プロセス", ko: "3장 프로세스", zh: "第3章 过程" } },
+      { id: "ch4", name: { vi: "Ch.4 Thiết kế & UML", en: "Ch.4 Design & UML", ja: "第4章 設計とUML", ko: "4장 설계 및 UML", zh: "第4章 设计与UML" } },
+      { id: "ch5", name: { vi: "Ch.5 Cấu hình", en: "Ch.5 Config Mgmt", ja: "第5章 構成管理", ko: "5장 형상관리", zh: "第5章 配置管理" } }
+    ];
+
+    const QUESTIONS = [
+      {
+        ch: "ch1",
+        q: {
+          vi: "Mục tiêu chính của kỹ nghệ phần mềm là gì?",
+          en: "What is the primary goal of software engineering?",
+          ja: "ソフトウェア工学の主目的は何ですか？",
+          ko: "소프트웨어 공학의 주된 목적은 무엇입니까?",
+          zh: "软件工程的主要目标是什么？"
+        },
+        opts: {
+          vi: ["Chỉ viết mã nguồn nhanh", "Phát triển phần mềm tin cậy, bảo trì được và đúng ngân sách", "Thay thế kiểm thử thủ công", "Tối đa hóa kích thước tệp"],
+          en: ["Only coding fast", "Developing reliable, maintainable, on-budget software", "Replacing manual testing", "Maximizing binary size"],
+          ja: ["速く書くことだけ", "信頼性・保守性があり予算内の開発", "手動テストの廃止", "バイナリサイズの最大化"],
+          ko: ["빠른 코딩만", "신뢰성·유지보수성·예산 준수 개발", "수동 테스트 폐지", "바이너리 크기 최대화"],
+          zh: ["只追求写得快", "开发可靠、可维护且符合预算的软件", "取代人工测试", "最大化文件体积"]
+        },
+        ans: 1,
+        exp: {
+          vi: "Sommerville nhấn mạnh chất lượng, độ tin cậy, khả năng bảo trì và quản lý chi phí/tiến độ.",
+          en: "Sommerville emphasizes dependability, maintainability, and cost/schedule discipline.",
+          ja: "信頼性、保守性、コスト・スケジュール管理が重視されます。",
+          ko: "신뢰성, 유지보수성, 비용/일정 관리가 핵심입니다.",
+          zh: "重点在于可靠性、可维护性以及成本与进度控制。"
+        }
+      },
+      {
+        ch: "ch2",
+        q: {
+          vi: "Yêu cầu phi chức năng (NFR) mô tả điều gì?",
+          en: "What do non-functional requirements describe?",
+          ja: "非機能要件は何を表しますか？",
+          ko: "비기능 요구사항은 무엇을 설명합니까?",
+          zh: "非功能性需求描述什么？"
+        },
+        opts: {
+          vi: ["Danh sách nút bấm trên UI", "Ràng buộc về hiệu năng, bảo mật, độ sẵn sàng", "Tên bảng cơ sở dữ liệu", "Ngôn ngữ lập trình"],
+          en: ["UI button labels", "Constraints on performance, security, availability", "Database table names", "Programming language"],
+          ja: ["UIボタン名", "性能・セキュリティ・可用性の制約", "DBテーブル名", "プログラミング言語"],
+          ko: ["UI 버튼 이름", "성능·보안·가용성 제약", "DB 테이블 이름", "프로그래밍 언어"],
+          zh: ["界面按钮名称", "性能、安全性、可用性等约束", "数据库表名", "编程语言"]
+        },
+        ans: 1,
+        exp: {
+          vi: "NFR quy định phẩm chất hệ thống và ràng buộc toàn cục.",
+          en: "NFRs specify system qualities and global constraints.",
+          ja: "システム品質や全体制約を定義します。",
+          ko: "시스템 품질과 전역 제약을 정의합니다.",
+          zh: "用于规定系统质量属性与全局约束。"
+        }
+      },
+      {
+        ch: "ch3",
+        q: {
+          vi: "Mô hình quy trình nào phù hợp nhất khi yêu cầu thay đổi liên tục?",
+          en: "Which process model fits best when requirements change frequently?",
+          ja: "要件が頻繁に変わる場合に最も適したモデルは？",
+          ko: "요구사항이 자주 바뀔 때 가장 적합한 모델은?",
+          zh: "需求频繁变化时最适合哪种过程模型？"
+        },
+        opts: {
+          vi: ["Thác nước cứng nhắc", "Phát triển gia tăng / Agile", "Không có quy trình", "Chỉ làm tài liệu"],
+          en: ["Rigid waterfall", "Incremental / Agile", "No process", "Documentation only"],
+          ja: ["厳格なウォーターフォール", "インクリメンタル／アジャイル", "プロセスなし", "文書作成のみ"],
+          ko: ["경직된 폭포수", "증분형 / 애자일", "프로세스 없음", "문서화만"],
+          zh: ["严格瀑布模型", "增量 / 敏捷开发", "无过程", "仅编写文档"]
+        },
+        ans: 1,
+        exp: {
+          vi: "Phát triển gia tăng và Agile cho phép thích ứng nhanh qua từng vòng lặp.",
+          en: "Incremental and Agile models adapt through short iterations.",
+          ja: "短い反復で変化に適応できます。",
+          ko: "짧은 반복으로 변화에 대응합니다.",
+          zh: "通过短迭代快速适应变化。"
+        }
+      },
+      {
+        ch: "ch4",
+        q: {
+          vi: "Biểu đồ hoạt động (Activity Diagram) dùng để làm gì?",
+          en: "What is a UML Activity Diagram primarily used for?",
+          ja: "アクティビティ図の主な用途は何ですか？",
+          ko: "활동 다이어그램의 주된 용도는 무엇입니까?",
+          zh: "活动图主要用于什么？"
+        },
+        opts: {
+          vi: ["Mô tả luồng điều khiển và xử lý", "Lưu mật khẩu", "Cấu hình DNS", "Nén ảnh"],
+          en: ["Modeling control and processing flows", "Storing passwords", "Configuring DNS", "Compressing images"],
+          ja: ["制御・処理フローの表現", "パスワード保存", "DNS設定", "画像圧縮"],
+          ko: ["제어 및 처리 흐름 모델링", "비밀번호 저장", "DNS 설정", "이미지 압축"],
+          zh: ["建模控制与处理流程", "存储密码", "配置 DNS", "压缩图片"]
+        },
+        ans: 0,
+        exp: {
+          vi: "Activity Diagram thể hiện các bước thực thi, rẽ nhánh và song song.",
+          en: "Activity diagrams capture steps, branching, and concurrency.",
+          ja: "ステップ、分岐、並行処理を表します。",
+          ko: "단계, 분기, 병렬 처리를 나타냅니다.",
+          zh: "用于表达执行步骤、分支与并行。"
+        }
+      },
+      {
+        ch: "ch5",
+        q: {
+          vi: "Quản lý cấu hình phần mềm (SCM) giúp giải quyết vấn đề nào?",
+          en: "What problem does Software Configuration Management (SCM) solve?",
+          ja: "構成管理（SCM）はどの課題を解決しますか？",
+          ko: "형상 관리(SCM)는 어떤 문제를 해결합니까?",
+          zh: "软件配置管理解决什么问题？"
+        },
+        opts: {
+          vi: ["Kiểm soát phiên bản, nhánh và bản phát hành", "Tăng xung nhịp CPU", "Thay thế SQL", "Tắt tường lửa"],
+          en: ["Version, branch, and release control", "Boosting CPU clock", "Replacing SQL", "Disabling firewall"],
+          ja: ["版・ブランチ・リリース管理", "CPUクロック向上", "SQLの代替", "ファイアウォール停止"],
+          ko: ["버전·브랜치·릴리스 관리", "CPU 클럭 향상", "SQL 대체", "방화벽 해제"],
+          zh: ["版本、分支与发布控制", "提升 CPU 主频", "替代 SQL", "关闭防火墙"]
+        },
+        ans: 0,
+        exp: {
+          vi: "SCM đảm bảo truy xuất nguồn gốc, hợp nhất an toàn và tái lập bản dựng.",
+          en: "SCM ensures traceability, safe merges, and reproducible builds.",
+          ja: "追跡性、安全なマージ、再現可能なビルドを保証します。",
+          ko: "추적성, 안전한 병합, 재현 가능한 빌드를 보장합니다.",
+          zh: "保障可追溯性、安全合并与可复现构建。"
+        }
+      }
+    ];
+
+    const memStore = { history: [], decks: [] };
+    function readStore(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return key === "se_history" ? memStore.history : memStore.decks;
+      }
+    }
+    function writeStore(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch {
+        if (key === "se_history") memStore.history = val;
+        if (key === "se_decks") memStore.decks = val;
+      }
+    }
+
+    const state = {
+      lang: "vi",
+      mode: "practice",
+      questions: [],
+      index: 0,
+      answers: {},
+      submitted: false,
+      seconds: 0,
+      timerId: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    function openModal(id) { $(id).classList.add("open"); }
+    function closeModal(id) { $(id).classList.remove("open"); }
+
+    function showView(name) {
+      ["homeView", "quizView", "resultView"].forEach((v) => $(v).classList.add("hidden"));
+      $(name).classList.remove("hidden");
+    }
+
+    function renderChrome() {
+      $("homeTitle").textContent = t("title");
+      $("homeSub").textContent = t("sub");
+      $("modePractice").textContent = t("practice");
+      $("modeExam").textContent = t("exam");
+      $("modePractice").classList.toggle("active", state.mode === "practice");
+      $("modeExam").classList.toggle("active", state.mode === "exam");
+      $("customTitle").textContent = t("custom");
+      $("backHomeBtn").textContent = t("back");
+      $("prevBtn").textContent = t("prev");
+      $("nextBtn").textContent = t("next");
+      $("submitBtn").textContent = t("submit");
+      $("resultTitle").textContent = t("result");
+      $("historyTitle").textContent = t("history");
+      $("importTitle").textContent = t("importTitle");
+      $("localParseBtn").textContent = t("localParse");
+      $("aiGenerateBtn").textContent = t("aiGen");
+
+      const grid = $("chapterGrid");
+      grid.innerHTML = "";
+      CHAPTERS.forEach((ch) => {
+        const count = QUESTIONS.filter((q) => q.ch === ch.id).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "card chapter-btn";
+        btn.innerHTML = `<strong>${ch.name[state.lang] || ch.name.en}</strong><span class="muted">${count} Q</span>`;
+        btn.addEventListener("click", () => startQuiz(QUESTIONS.filter((q) => q.ch === ch.id)));
+        grid.appendChild(btn);
+      });
+
+      const decks = readStore("se_decks", []);
+      $("customDecksWrap").classList.toggle("hidden", decks.length === 0);
+      const dList = $("customDecksList");
+      dList.innerHTML = "";
+      decks.forEach((d) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "card chapter-btn";
+        btn.innerHTML = `<strong>${d.name}</strong><span class="muted">${d.items.length} Q</span>`;
+        btn.addEventListener("click", () => startQuiz(d.items));
+        dList.appendChild(btn);
+      });
+    }
+
+    function startQuiz(items) {
+      if (!items || !items.length) return;
+      state.questions = items;
+      state.index = 0;
+      state.answers = {};
+      state.submitted = false;
+      state.seconds = 0;
+      clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        state.seconds += 1;
+        const m = String(Math.floor(state.seconds / 60)).padStart(2, "0");
+        const s = String(state.seconds % 60).padStart(2, "0");
+        $("quizTimer").textContent = `${m}:${s}`;
+      }, 1000);
+      showView("quizView");
+      renderQuestion();
+    }
+
+    function pickText(obj) {
+      if (typeof obj === "string") return obj;
+      return obj[state.lang] || obj.vi || obj.en || Object.values(obj)[0] || "";
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.index];
+      $("quizProgress").textContent = `${state.index + 1} / ${state.questions.length}`;
+      $("questionText").textContent = pickText(q.q);
+      const opts = Array.isArray(q.opts) ? q.opts : (q.opts[state.lang] || q.opts.vi || q.opts.en || []);
+      const box = $("optionsBox");
+      box.innerHTML = "";
+      const chosen = state.answers[state.index];
+
+      opts.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option";
+        if (chosen === i) btn.classList.add("selected");
+        if (state.mode === "practice" && chosen !== undefined) {
+          if (i === q.ans) btn.classList.add("correct");
+          else if (i === chosen) btn.classList.add("wrong");
+        }
+        btn.textContent = `${String.fromCharCode(65 + i)}. ${opt}`;
+        btn.addEventListener("click", () => {
+          state.answers[state.index] = i;
+          renderQuestion();
+        });
+        box.appendChild(btn);
+      });
+
+      const expBox = $("explainBox");
+      if (state.mode === "practice" && chosen !== undefined && q.exp) {
+        expBox.textContent = pickText(q.exp);
+        expBox.classList.remove("hidden");
+      } else {
+        expBox.classList.add("hidden");
+      }
+      $("prevBtn").disabled = state.index === 0;
+      $("nextBtn").disabled = state.index === state.questions.length - 1;
+    }
+
+    function submitQuiz() {
+      clearInterval(state.timerId);
+      let correct = 0;
+      const review = $("reviewList");
+      review.innerHTML = "";
+      state.questions.forEach((q, i) => {
+        const chosen = state.answers[i];
+        const ok = chosen === q.ans;
+        if (ok) correct += 1;
+        const opts = Array.isArray(q.opts) ? q.opts : (q.opts[state.lang] || q.opts.vi || q.opts.en || []);
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `<strong>${i + 1}. ${pickText(q.q)}</strong>
+          <div class="muted">Your: ${chosen !== undefined ? opts[chosen] : "-"} | Answer: ${opts[q.ans]}</div>`;
+        review.appendChild(div);
+      });
+
+      const score = `${correct}/${state.questions.length}`;
+      $("resultScore").textContent = score;
+      const hist = readStore("se_history", []);
+      hist.unshift({ date: new Date().toLocaleString(), mode: state.mode, score });
+      writeStore("se_history", hist.slice(0, 30));
+      showView("resultView");
+    }
+
+    function parseLocalText(raw) {
+      const blocks = raw.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+      const out = [];
+      for (const b of blocks) {
+        const lines = b.split("\n").map((l) => l.trim()).filter(Boolean);
+        if (lines.length >= 2) {
+          out.push({
+            ch: "custom",
+            q: lines[0],
+            opts: lines.slice(1, 5).length >= 2 ? lines.slice(1, 5) : [lines[1], "N/A"],
+            ans: 0,
+            exp: ""
+          });
+        }
+      }
+      return out;
+    }
+
+    async function ensureMammoth() {
+      if (window.mammoth) return window.mammoth;
+      await new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js";
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("mammoth load failed"));
+        document.head.appendChild(s);
+      });
+      return window.mammoth;
+    }
+
+    async function generateWithGemini(text, apiKey, outLang) {
+      if (!apiKey) throw new Error("Missing Gemini API Key");
+      const prompt = `Create 5 multiple-choice JSON questions from this text in language=${outLang}. Return ONLY a JSON array of objects: [{"q":"","opts":["A","B","C","D"],"ans":0,"exp":""}].\n\n${text.slice(0, 8000)}`;
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        }
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const cleaned = raw.replace(/```json|```/g, "").trim();
+      const parsed = JSON.parse(cleaned);
+      if (!Array.isArray(parsed) || !parsed.length) throw new Error("Invalid JSON array");
+      return parsed.map((item) => ({
+        ch: "custom",
+        q: String(item.q || ""),
+        opts: Array.isArray(item.opts) ? item.opts.slice(0, 4) : ["A", "B", "C", "D"],
+        ans: Number(item.ans) || 0,
+        exp: String(item.exp || "")
+      }));
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderChrome();
+
+      $("langSelect").addEventListener("change", (e) => {
+        state.lang = e.target.value;
+        renderChrome();
+        if (!$("quizView").classList.contains("hidden")) renderQuestion();
+      });
+
+      $("themeBtn").addEventListener("click", () => document.body.classList.toggle("light"));
+      $("modePractice").addEventListener("click", () => { state.mode = "practice"; renderChrome(); });
+      $("modeExam").addEventListener("click", () => { state.mode = "exam"; renderChrome(); });
+      $("backHomeBtn").addEventListener("click", () => { clearInterval(state.timerId); showView("homeView"); });
+      $("resultHomeBtn").addEventListener("click", () => showView("homeView"));
+      $("prevBtn").addEventListener("click", () => { if (state.index > 0) { state.index -= 1; renderQuestion(); } });
+      $("nextBtn").addEventListener("click", () => { if (state.index < state.questions.length - 1) { state.index += 1; renderQuestion(); } });
+      $("submitBtn").addEventListener("click", submitQuiz);
+
+      $("historyBtn").addEventListener("click", () => {
+        const hist = readStore("se_history", []);
+        $("historyList").innerHTML = hist.length
+          ? hist.map((h) => `<div class="card"><strong>${h.score}</strong> <span class="muted">(${h.mode}) - ${h.date}</span></div>`).join("")
+          : `<p class="muted">${t("noHistory")}</p>`;
+        openModal("historyModal");
+      });
+
+      $("importBtn").addEventListener("click", () => {
+        $("importStatus").textContent = "";
+        openModal("importModal");
+      });
+
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+
+      $("fileInput").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          if (file.name.toLowerCase().endsWith(".docx")) {
+            const m = await ensureMammoth();
+            const buf = await file.arrayBuffer();
+            const res = await m.extractRawText({ arrayBuffer: buf });
+            $("sourceText").value = res.value || "";
+          } else {
+            $("sourceText").value = await file.text();
+          }
+          if (!$("deckNameInput").value) $("deckNameInput").value = file.name.replace(/\.[^.]+$/, "");
+          $("importStatus").textContent = `Loaded: ${file.name}`;
+        } catch (err) {
+          $("importStatus").textContent = `Error: ${err.message}`;
+        }
+      });
+
+      $("localParseBtn").addEventListener("click", () => {
+        const txt = $("sourceText").value.trim();
+        if (!txt) { $("importStatus").textContent = t("emptySource"); return; }
+        const items = parseLocalText(txt);
+        if (!items.length) { $("importStatus").textContent = "No blocks detected."; return; }
+        const decks = readStore("se_decks", []);
+        decks.unshift({ name: $("deckNameInput").value.trim() || "Custom Deck", items });
+        writeStore("se_decks", decks);
+        renderChrome();
+        closeModal("importModal");
+      });
+
+      $("aiGenerateBtn").addEventListener("click", async () => {
+        const txt = $("sourceText").value.trim();
+        if (!txt) { $("importStatus").textContent = t("emptySource"); return; }
+        $("importStatus").textContent = "Generating...";
+        try {
+          const outLang = $("aiLangSelect").value === "auto" ? state.lang : $("aiLangSelect").value;
+          const items = await generateWithGemini(txt, $("apiKeyInput").value.trim(), outLang);
+          const decks = readStore("se_decks", []);
+          decks.unshift({ name: $("deckNameInput").value.trim() || "AI Deck", items });
+          writeStore("se_decks", decks);
+          renderChrome();
+          closeModal("importModal");
+        } catch (err) {
+          $("importStatus").textContent = `AI error: ${err.message}`;
+        }
+      });
+    });
+  </script>
 </body>
 </html>
