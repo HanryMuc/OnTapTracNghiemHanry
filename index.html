@@ -65,6 +65,7 @@
       color: #fff;
       border: none;
     }
+    button.danger { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
     button.active { outline: 2px solid var(--accent); }
     main { max-width: 960px; margin: 20px auto; padding: 0 16px 48px; }
     .card {
@@ -76,7 +77,7 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 12px;
     }
     .chapter-btn {
@@ -86,6 +87,7 @@
       flex-direction: column;
       gap: 4px;
     }
+    .deck-actions { display: flex; gap: 6px; margin-top: 8px; }
     .muted { color: var(--muted); font-size: 0.9rem; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
     .option {
@@ -222,8 +224,8 @@
       </div>
       <div style="margin-top:12px;display:grid;gap:10px;">
         <input id="deckNameInput" type="text" placeholder="Tên bộ đề / Deck name" />
-        <input id="fileInput" type="file" accept=".docx,.txt,.md" />
-        <textarea id="sourceText" placeholder="Dán nội dung tài liệu hoặc câu hỏi trắc nghiệm..."></textarea>
+        <input id="fileInput" type="file" accept=".docx,.txt,.md,.json" />
+        <textarea id="sourceText" placeholder="Dán nội dung tài liệu, câu hỏi trắc nghiệm (A/B/C/D + Đáp án: X), hoặc JSON bộ đề..."></textarea>
         <div class="row">
           <select id="aiLangSelect">
             <option value="auto">Auto</option>
@@ -233,7 +235,7 @@
             <option value="ko">한국어</option>
             <option value="zh">中文</option>
           </select>
-          <input id="apiKeyInput" type="password" placeholder="Gemini API Key (tuỳ chọn)" style="flex:1;min-width:180px;" />
+          <input id="apiKeyInput" type="password" placeholder="Gemini API Key (AIza...)" style="flex:1;min-width:180px;" />
         </div>
         <div class="row">
           <button id="localParseBtn" type="button"></button>
@@ -258,7 +260,7 @@
         submit: "Nộp bài",
         result: "Kết quả bài làm",
         history: "Lịch sử làm bài",
-        importTitle: "Nhập File (.docx/.txt) hoặc AI tạo đề",
+        importTitle: "Nhập File (.docx/.txt/.json) hoặc AI tạo đề",
         localParse: "Tách nhanh từ văn bản",
         aiGen: "Tạo bằng Gemini AI",
         noHistory: "Chưa có lịch sử làm bài.",
@@ -276,7 +278,7 @@
         submit: "Submit",
         result: "Quiz Result",
         history: "Attempt History",
-        importTitle: "Import (.docx/.txt) or AI Generator",
+        importTitle: "Import (.docx/.txt/.json) or AI Generator",
         localParse: "Quick Local Parse",
         aiGen: "Generate with Gemini AI",
         noHistory: "No attempts yet.",
@@ -495,10 +497,10 @@
     const state = {
       lang: "vi",
       mode: "practice",
+      deckTitle: "",
       questions: [],
       index: 0,
       answers: {},
-      submitted: false,
       seconds: 0,
       timerId: null
     };
@@ -515,6 +517,16 @@
     function showView(name) {
       ["homeView", "quizView", "resultView"].forEach((v) => $(v).classList.add("hidden"));
       $(name).classList.remove("hidden");
+    }
+
+    function exportDeckJson(deck) {
+      const blob = new Blob([JSON.stringify(deck, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(deck.name || "deck").replace(/[^\w.-]+/g, "_")}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function renderChrome() {
@@ -538,12 +550,13 @@
       const grid = $("chapterGrid");
       grid.innerHTML = "";
       CHAPTERS.forEach((ch) => {
-        const count = QUESTIONS.filter((q) => q.ch === ch.id).length;
+        const items = QUESTIONS.filter((q) => q.ch === ch.id);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "card chapter-btn";
-        btn.innerHTML = `<strong>${ch.name[state.lang] || ch.name.en}</strong><span class="muted">${count} Q</span>`;
-        btn.addEventListener("click", () => startQuiz(QUESTIONS.filter((q) => q.ch === ch.id)));
+        const label = ch.name[state.lang] || ch.name.en;
+        btn.innerHTML = `<strong>${label}</strong><span class="muted">${items.length} Q</span>`;
+        btn.addEventListener("click", () => startQuiz(items, label));
         grid.appendChild(btn);
       });
 
@@ -551,22 +564,46 @@
       $("customDecksWrap").classList.toggle("hidden", decks.length === 0);
       const dList = $("customDecksList");
       dList.innerHTML = "";
-      decks.forEach((d) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "card chapter-btn";
-        btn.innerHTML = `<strong>${d.name}</strong><span class="muted">${d.items.length} Q</span>`;
-        btn.addEventListener("click", () => startQuiz(d.items));
-        dList.appendChild(btn);
+      decks.forEach((d, idx) => {
+        const card = document.createElement("div");
+        card.className = "card chapter-btn";
+        card.innerHTML = `<strong>${d.name}</strong><span class="muted">${d.items.length} Q</span>`;
+        const actions = document.createElement("div");
+        actions.className = "deck-actions";
+
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.className = "primary";
+        playBtn.textContent = "Start";
+        playBtn.addEventListener("click", () => startQuiz(d.items, d.name));
+
+        const expBtn = document.createElement("button");
+        expBtn.type = "button";
+        expBtn.textContent = "JSON";
+        expBtn.addEventListener("click", () => exportDeckJson(d));
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "Del";
+        delBtn.addEventListener("click", () => {
+          const next = readStore("se_decks", []).filter((_, i) => i !== idx);
+          writeStore("se_decks", next);
+          renderChrome();
+        });
+
+        actions.append(playBtn, expBtn, delBtn);
+        card.appendChild(actions);
+        dList.appendChild(card);
       });
     }
 
-    function startQuiz(items) {
+    function startQuiz(items, title = "Quiz") {
       if (!items || !items.length) return;
+      state.deckTitle = title;
       state.questions = items;
       state.index = 0;
       state.answers = {};
-      state.submitted = false;
       state.seconds = 0;
       clearInterval(state.timerId);
       state.timerId = setInterval(() => {
@@ -634,32 +671,70 @@
         const div = document.createElement("div");
         div.className = "card";
         div.innerHTML = `<strong>${i + 1}. ${pickText(q.q)}</strong>
-          <div class="muted">Your: ${chosen !== undefined ? opts[chosen] : "-"} | Answer: ${opts[q.ans]}</div>`;
+          <div class="muted">Your: ${chosen !== undefined ? opts[chosen] : "-"} | Answer: ${opts[q.ans] ?? "-"}</div>`;
         review.appendChild(div);
       });
 
       const score = `${correct}/${state.questions.length}`;
-      $("resultScore").textContent = score;
+      $("resultScore").textContent = `${state.deckTitle}: ${score}`;
       const hist = readStore("se_history", []);
-      hist.unshift({ date: new Date().toLocaleString(), mode: state.mode, score });
+      hist.unshift({ date: new Date().toLocaleString(), title: state.deckTitle, mode: state.mode, score });
       writeStore("se_history", hist.slice(0, 30));
       showView("resultView");
     }
 
     function parseLocalText(raw) {
-      const blocks = raw.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+      const trimmed = raw.trim();
+      if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+        const parsed = JSON.parse(trimmed);
+        const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
+        if (list.length) {
+          return list.map((item) => ({
+            ch: "custom",
+            q: String(item.q || ""),
+            opts: Array.isArray(item.opts) ? item.opts.slice(0, 4) : ["A", "B", "C", "D"],
+            ans: Number(item.ans) || 0,
+            exp: String(item.exp || "")
+          }));
+        }
+      }
+
+      const blocks = trimmed.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
       const out = [];
       for (const b of blocks) {
         const lines = b.split("\n").map((l) => l.trim()).filter(Boolean);
-        if (lines.length >= 2) {
-          out.push({
-            ch: "custom",
-            q: lines[0],
-            opts: lines.slice(1, 5).length >= 2 ? lines.slice(1, 5) : [lines[1], "N/A"],
-            ans: 0,
-            exp: ""
-          });
+        if (lines.length < 2) continue;
+
+        let ans = 0;
+        let exp = "";
+        const opts = [];
+        let qText = lines[0];
+
+        for (let i = 1; i < lines.length; i += 1) {
+          const line = lines[i];
+          const ansMatch = line.match(/^(?:đáp án|answer|ans|key)\s*[:=-]\s*([A-Da-d1-4])/i);
+          if (ansMatch) {
+            const token = ansMatch[1].toUpperCase();
+            ans = /[A-D]/.test(token) ? token.charCodeAt(0) - 65 : Math.max(0, Number(token) - 1);
+            continue;
+          }
+          const expMatch = line.match(/^(?:giải thích|explain|exp)\s*[:=-]\s*(.+)/i);
+          if (expMatch) {
+            exp = expMatch[1].trim();
+            continue;
+          }
+          const optMatch = line.match(/^([A-Da-d])[.)]\s*(.+)/);
+          if (optMatch) {
+            const clean = optMatch[2].trim();
+            if (/\*$/.test(clean)) ans = opts.length;
+            opts.push(clean.replace(/\*$/, "").trim());
+          } else if (opts.length < 4) {
+            opts.push(line);
+          }
         }
+
+        if (!opts.length) opts.push(lines[1], "N/A");
+        out.push({ ch: "custom", q: qText, opts: opts.slice(0, 4), ans, exp });
       }
       return out;
     }
@@ -677,22 +752,30 @@
     }
 
     async function generateWithGemini(text, apiKey, outLang) {
-      if (!apiKey) throw new Error("Missing Gemini API Key");
+      const cleanKey = (apiKey || "").trim();
+      if (!cleanKey) throw new Error("Thiếu Gemini API Key.");
+      if (!cleanKey.startsWith("AIza")) {
+        throw new Error("API Key không hợp lệ (key từ Google AI Studio thường bắt đầu bằng AIza...).");
+      }
+
       const prompt = `Create 5 multiple-choice JSON questions from this text in language=${outLang}. Return ONLY a JSON array of objects: [{"q":"","opts":["A","B","C","D"],"ans":0,"exp":""}].\n\n${text.slice(0, 8000)}`;
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
         }
       );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = data?.error?.message || `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
       const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
       const cleaned = raw.replace(/```json|```/g, "").trim();
       const parsed = JSON.parse(cleaned);
-      if (!Array.isArray(parsed) || !parsed.length) throw new Error("Invalid JSON array");
+      if (!Array.isArray(parsed) || !parsed.length) throw new Error("JSON trả về rỗng hoặc sai định dạng.");
       return parsed.map((item) => ({
         ch: "custom",
         q: String(item.q || ""),
@@ -723,7 +806,7 @@
       $("historyBtn").addEventListener("click", () => {
         const hist = readStore("se_history", []);
         $("historyList").innerHTML = hist.length
-          ? hist.map((h) => `<div class="card"><strong>${h.score}</strong> <span class="muted">(${h.mode}) - ${h.date}</span></div>`).join("")
+          ? hist.map((h) => `<div class="card"><strong>${h.title || "Quiz"}: ${h.score}</strong> <span class="muted">(${h.mode}) - ${h.date}</span></div>`).join("")
           : `<p class="muted">${t("noHistory")}</p>`;
         openModal("historyModal");
       });
@@ -759,13 +842,17 @@
       $("localParseBtn").addEventListener("click", () => {
         const txt = $("sourceText").value.trim();
         if (!txt) { $("importStatus").textContent = t("emptySource"); return; }
-        const items = parseLocalText(txt);
-        if (!items.length) { $("importStatus").textContent = "No blocks detected."; return; }
-        const decks = readStore("se_decks", []);
-        decks.unshift({ name: $("deckNameInput").value.trim() || "Custom Deck", items });
-        writeStore("se_decks", decks);
-        renderChrome();
-        closeModal("importModal");
+        try {
+          const items = parseLocalText(txt);
+          if (!items.length) { $("importStatus").textContent = "No blocks detected."; return; }
+          const decks = readStore("se_decks", []);
+          decks.unshift({ name: $("deckNameInput").value.trim() || "Custom Deck", items });
+          writeStore("se_decks", decks);
+          renderChrome();
+          closeModal("importModal");
+        } catch (err) {
+          $("importStatus").textContent = `Parse error: ${err.message}`;
+        }
       });
 
       $("aiGenerateBtn").addEventListener("click", async () => {
@@ -774,7 +861,7 @@
         $("importStatus").textContent = "Generating...";
         try {
           const outLang = $("aiLangSelect").value === "auto" ? state.lang : $("aiLangSelect").value;
-          const items = await generateWithGemini(txt, $("apiKeyInput").value.trim(), outLang);
+          const items = await generateWithGemini(txt, $("apiKeyInput").value, outLang);
           const decks = readStore("se_decks", []);
           decks.unshift({ name: $("deckNameInput").value.trim() || "AI Deck", items });
           writeStore("se_decks", decks);
