@@ -1,0 +1,2816 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SE Master Quiz - Ôn tập Kỹ nghệ Phần mềm (Ian Sommerville 10th Ed.)</title>
+    <style>
+        /* =========================================================
+           1. DESIGN TOKENS & THEME (LIGHT / DARK)
+           ========================================================= */
+        :root {
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --surface-2: #f8fafc;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: #eef2ff;
+            --accent: #7c3aed;
+            --success: #10b981;
+            --success-soft: #ecfdf5;
+            --danger: #ef4444;
+            --danger-soft: #fef2f2;
+            --warning: #f59e0b;
+            --warning-soft: #fffbeb;
+            --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+            --radius: 18px;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0b1120;
+            --surface: #111827;
+            --surface-2: #1e293b;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --primary: #6366f1;
+            --primary-hover: #818cf8;
+            --primary-soft: rgba(99, 102, 241, 0.16);
+            --accent: #a78bfa;
+            --success: #34d399;
+            --success-soft: rgba(16, 185, 129, 0.14);
+            --danger: #f87171;
+            --danger-soft: rgba(239, 68, 68, 0.14);
+            --warning: #fbbf24;
+            --warning-soft: rgba(245, 158, 11, 0.14);
+            --shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =========================================================
+           2. HEADER / NAVBAR
+           ========================================================= */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: inherit;
+            text-align: left;
+            padding: 0.2rem;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* =========================================================
+           3. BUTTONS & CONTROLS
+           ========================================================= */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+            font-family: inherit;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--surface-2);
+            border-color: var(--primary);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            border: none;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--primary-hover), var(--accent));
+            opacity: 0.96;
+        }
+
+        .btn-danger {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border-color: transparent;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            border-color: var(--danger);
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            font-size: 1.05rem;
+        }
+
+        .btn-sm {
+            padding: 0.42rem 0.75rem;
+            font-size: 0.78rem;
+            border-radius: 10px;
+        }
+
+        /* =========================================================
+           4. LAYOUT & HERO
+           ========================================================= */
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem 3rem;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 60%, #7c3aed 100%);
+            color: #fff;
+            border-radius: 26px;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            box-shadow: 0 18px 40px -16px rgba(79, 70, 229, 0.5);
+            margin-bottom: 2rem;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.5rem, 3vw, 2.25rem);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 0.6rem;
+        }
+
+        .hero p {
+            max-width: 600px;
+            font-size: 0.94rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .hero-cta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            min-width: 240px;
+        }
+
+        .hero-btn {
+            background: #fff;
+            color: #4338ca;
+            border: none;
+            padding: 0.85rem 1.4rem;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+            transition: transform 0.12s ease;
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .hero-stats {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.88);
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .section-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* =========================================================
+           5. CARDS GRID (TOPICS & CUSTOM DECKS)
+           ========================================================= */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .card.clickable {
+            cursor: pointer;
+        }
+
+        .card.clickable:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: var(--primary-soft);
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .pill {
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: var(--surface-2);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .pill-primary {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: transparent;
+        }
+
+        .pill-success {
+            background: var(--success-soft);
+            color: var(--success);
+            border-color: transparent;
+        }
+
+        .pill-danger {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border-color: transparent;
+        }
+
+        .pill-warning {
+            background: var(--warning-soft);
+            color: var(--warning);
+            border-color: transparent;
+        }
+
+        .card h3 {
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 0.4rem;
+        }
+
+        .card p {
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .card-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* =========================================================
+           6. QUIZ VIEW
+           ========================================================= */
+        .quiz-layout {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .quiz-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .quiz-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .timer-box {
+            padding: 0.45rem 0.9rem;
+            border-radius: 12px;
+            background: var(--warning-soft);
+            color: var(--warning);
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 0.25s ease;
+        }
+
+        .question-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .question-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .question-text {
+            font-size: clamp(1rem, 2vw, 1.18rem);
+            font-weight: 700;
+            line-height: 1.5;
+            margin-bottom: 1.25rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.85rem;
+            padding: 0.9rem 1rem;
+            border-radius: 14px;
+            border: 2px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 0.93rem;
+            font-weight: 500;
+            font-family: inherit;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: var(--surface-2);
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background: var(--success-soft);
+        }
+
+        .option-btn.wrong {
+            border-color: var(--danger);
+            background: var(--danger-soft);
+        }
+
+        .option-key {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--surface-2);
+            color: var(--text-muted);
+            font-weight: 800;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .option-btn.selected .option-key {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .option-btn.correct .option-key {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .option-btn.wrong .option-key {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .explanation-box {
+            margin-top: 1.15rem;
+            padding: 1rem;
+            border-radius: 14px;
+            background: var(--primary-soft);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            font-size: 0.88rem;
+        }
+
+        .explanation-box strong {
+            color: var(--primary);
+        }
+
+        .quiz-nav-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 1.15rem;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.45rem;
+            margin: 0.85rem 0 1rem;
+        }
+
+        .nav-dot {
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .nav-dot.current {
+            outline: 2px solid var(--primary);
+            outline-offset: 1px;
+        }
+
+        .nav-dot.answered {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .nav-dot.correct {
+            background: var(--success);
+            color: #fff;
+            border-color: var(--success);
+        }
+
+        .nav-dot.wrong {
+            background: var(--danger);
+            color: #fff;
+            border-color: var(--danger);
+        }
+
+        .nav-dot.flagged {
+            background: var(--warning);
+            color: #0f172a;
+            border-color: var(--warning);
+        }
+
+        /* =========================================================
+           7. RESULTS VIEW
+           ========================================================= */
+        .result-summary {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .score-badge {
+            width: 128px;
+            height: 128px;
+            border-radius: 50%;
+            background: var(--primary-soft);
+            border: 8px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .score-percent {
+            font-size: 1.9rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .score-fraction {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 0.85rem;
+            margin-top: 1rem;
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--border);
+            overflow: hidden;
+            margin-top: 0.45rem;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+
+        .review-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.1rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .review-item.is-wrong {
+            border-color: rgba(239, 68, 68, 0.45);
+        }
+
+        .review-item.is-correct {
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+
+        /* =========================================================
+           8. MODALS & FORMS
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 560px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+        }
+
+        .modal.modal-lg {
+            max-width: 720px;
+        }
+
+        .modal-head {
+            padding: 1.15rem 1.4rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .modal-head h3 {
+            font-size: 1.08rem;
+            font-weight: 800;
+        }
+
+        .modal-body {
+            padding: 1.25rem 1.4rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .modal-foot {
+            padding: 1rem 1.4rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .input, .select, .textarea {
+            width: 100%;
+            padding: 0.68rem 0.85rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+
+        .input:focus, .select:focus, .textarea:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        .textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .choice-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.65rem;
+        }
+
+        .choice-row.cols-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .choice-card {
+            padding: 0.75rem;
+            border-radius: 14px;
+            border: 2px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .choice-card.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .choice-card strong {
+            display: block;
+            font-size: 0.88rem;
+        }
+
+        .choice-card span {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .dropzone {
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 1.35rem;
+            text-align: center;
+            background: var(--surface-2);
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .alert {
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            font-size: 0.84rem;
+            font-weight: 500;
+        }
+
+        .alert-danger {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .alert-info {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(99, 102, 241, 0.25);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- ================= NAVBAR ================= -->
+    <header class="navbar">
+        <div class="nav-inner">
+            <button type="button" class="brand" id="btnBrandHome">
+                <div class="brand-logo">SE</div>
+                <div>
+                    <div class="brand-title">SE Master Quiz</div>
+                    <div class="brand-sub">Ian Sommerville 10th Ed.</div>
+                </div>
+            </button>
+            <div class="nav-actions">
+                <button type="button" class="btn btn-primary" id="btnOpenAi">✨ Nhập File / AI Tạo Đề</button>
+                <button type="button" class="btn" id="btnOpenHistory">🕘 Lịch sử</button>
+                <button type="button" class="btn btn-icon" id="btnThemeToggle" title="Đổi giao diện Sáng / Tối">🌙</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- ================= VIEW 1: HOME ================= -->
+        <section id="homeView">
+            <div class="hero">
+                <div>
+                    <div class="hero-badge">📚 Ngân hàng 55 câu hỏi + Tích hợp AI tạo đề</div>
+                    <h1>Ôn tập toàn diện môn<br>Kỹ nghệ Phần mềm</h1>
+                    <p>Bám sát giáo trình Ian Sommerville (10th Ed.) và 5 chương trọng tâm: Giới thiệu & Kỹ sư SE, Quy trình phần mềm, Kỹ nghệ yêu cầu (RE, Use Case, Activity Diagram), Thiết kế phần mềm và Quản lý cấu hình (SCM).</p>
+                </div>
+                <div class="hero-cta">
+                    <button type="button" class="hero-btn" id="btnStartAll">▶ Làm bài tổng hợp tất cả</button>
+                    <div class="hero-stats" id="homeStatsText">Đã làm: 0 lượt • Cao nhất: --%</div>
+                </div>
+            </div>
+
+            <div class="section-head">
+                <h2 class="section-title">Chọn chủ đề ôn tập theo chương</h2>
+                <span class="section-meta">5 chuyên đề • 55 câu hỏi có sẵn</span>
+            </div>
+            <div class="grid" id="topicsGrid"></div>
+
+            <div id="customDecksSection" class="hidden">
+                <div class="section-head">
+                    <h2 class="section-title">Bộ đề của bạn (Tạo bằng AI / Nhập file)</h2>
+                    <button type="button" class="btn btn-sm" id="btnCreateMoreDeck">+ Tạo thêm</button>
+                </div>
+                <div class="grid" id="customDecksGrid"></div>
+            </div>
+        </section>
+
+        <!-- ================= VIEW 2: QUIZ ================= -->
+        <section id="quizView" class="hidden">
+            <div class="quiz-topbar">
+                <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" id="btnExitQuiz">← Thoát</button>
+                    <div>
+                        <div style="font-weight:800;font-size:0.98rem;" id="quizTitle">Bài kiểm tra</div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);" id="quizModeLabel">Chế độ Luyện tập</div>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.6rem;">
+                    <div id="timerBox" class="timer-box hidden">⏱ <span id="timerDisplay">00:00</span></div>
+                    <button type="button" class="btn btn-primary btn-sm" id="btnTopSubmit">Nộp bài</button>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="quiz-layout">
+                <div class="question-card">
+                    <div class="question-meta">
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                            <span class="pill pill-primary" id="questionChapterBadge">Chương</span>
+                            <span class="section-meta" id="questionProgressText">Câu 1 / 10</span>
+                        </div>
+                        <button type="button" class="btn btn-sm" id="btnFlagQuestion">🚩 Đánh dấu</button>
+                    </div>
+
+                    <div class="question-text" id="questionText">Nội dung câu hỏi</div>
+                    <div class="options" id="optionsContainer"></div>
+
+                    <div class="explanation-box hidden" id="explanationBox">
+                        <strong>💡 Giải thích:</strong>
+                        <span id="explanationText"></span>
+                    </div>
+
+                    <div class="quiz-nav-actions">
+                        <button type="button" class="btn" id="btnPrevQuestion">← Câu trước</button>
+                        <span class="section-meta" id="answeredCountText">Đã trả lời: 0/0</span>
+                        <button type="button" class="btn btn-primary" id="btnNextQuestion">Câu tiếp →</button>
+                    </div>
+                </div>
+
+                <aside class="nav-panel">
+                    <div style="font-weight:800;font-size:0.9rem;">Danh sách câu hỏi</div>
+                    <div class="nav-grid" id="navigatorGrid"></div>
+                    <div style="font-size:0.74rem;color:var(--text-muted);display:flex;flex-direction:column;gap:0.3rem;">
+                        <span>• Xanh dương: Đã chọn (Thi thử)</span>
+                        <span>• Xanh lá / Đỏ: Đúng / Sai (Luyện tập)</span>
+                        <span>• Vàng: Đã đánh dấu xem lại</span>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================= VIEW 3: RESULTS ================= -->
+        <section id="resultView" class="hidden">
+            <div class="result-summary">
+                <div class="score-badge">
+                    <div class="score-percent" id="resultPercent">0%</div>
+                    <div class="score-fraction" id="resultFraction">0 / 0</div>
+                </div>
+                <div style="flex:1;min-width:240px;">
+                    <span class="pill pill-primary" style="display:inline-block;margin-bottom:0.5rem;">Kết quả bài làm</span>
+                    <h2 style="font-size:1.55rem;font-weight:900;margin-bottom:0.35rem;" id="resultHeadline">Hoàn thành!</h2>
+                    <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;">Xem phân tích điểm theo từng chương và lọc lại các câu làm sai bên dưới.</p>
+                    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary" id="btnRetryQuiz">↻ Làm lại bài này</button>
+                        <button type="button" class="btn" id="btnResultHome">⌂ Về trang chủ</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom:1.5rem;">
+                <h3 style="margin-bottom:0.25rem;">Phân tích theo chương (Điểm yếu)</h3>
+                <p style="margin-bottom:0;">Các chương có tỷ lệ đúng dưới 60% nên được ưu tiên ôn tập lại.</p>
+                <div class="breakdown-grid" id="chapterBreakdown"></div>
+            </div>
+
+            <div class="section-head">
+                <h2 class="section-title">Xem lại đáp án chi tiết</h2>
+                <div style="display:flex;gap:0.4rem;">
+                    <button type="button" class="btn btn-sm" id="btnFilterAll">Tất cả</button>
+                    <button type="button" class="btn btn-sm" id="btnFilterWrong">Câu sai</button>
+                    <button type="button" class="btn btn-sm" id="btnFilterCorrect">Câu đúng</button>
+                </div>
+            </div>
+            <div id="reviewList"></div>
+        </section>
+    </main>
+
+    <!-- ================= MODAL: CONFIG QUIZ ================= -->
+    <div id="configModal" class="modal-backdrop hidden">
+        <div class="modal">
+            <div class="modal-head">
+                <h3>Thiết lập bài làm</h3>
+                <button type="button" class="btn btn-icon btn-sm" data-close="configModal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div>
+                    <div class="field-label">Chủ đề đã chọn</div>
+                    <div id="configTopicLabel" style="font-weight:700;font-size:0.95rem;">Tổng hợp</div>
+                </div>
+
+                <div>
+                    <div class="field-label">Chế độ làm bài</div>
+                    <div class="choice-row">
+                        <button type="button" class="choice-card active" id="modePracticeBtn">
+                            <strong>Luyện tập</strong>
+                            <span>Hiện đáp án & giải thích ngay</span>
+                        </button>
+                        <button type="button" class="choice-card" id="modeExamBtn">
+                            <strong>Thi thử</strong>
+                            <span>Có đồng hồ đếm ngược, chấm khi nộp</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="field-label">Số lượng câu hỏi</div>
+                    <div class="choice-row cols-4">
+                        <button type="button" class="btn btn-sm count-btn" data-count="10">10 câu</button>
+                        <button type="button" class="btn btn-sm count-btn active" data-count="20">20 câu</button>
+                        <button type="button" class="btn btn-sm count-btn" data-count="30">30 câu</button>
+                        <button type="button" class="btn btn-sm count-btn" data-count="all">Tất cả</button>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:1.25rem;flex-wrap:wrap;font-size:0.86rem;font-weight:600;">
+                    <label style="display:flex;align-items:center;gap:0.45rem;cursor:pointer;">
+                        <input type="checkbox" id="shuffleQuestions" checked> Trộn câu hỏi
+                    </label>
+                    <label style="display:flex;align-items:center;gap:0.45rem;cursor:pointer;">
+                        <input type="checkbox" id="shuffleOptions" checked> Trộn đáp án A/B/C/D
+                    </label>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn" data-close="configModal">Hủy</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmStartQuiz">▶ Bắt đầu làm bài</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: AI GENERATOR & FILE IMPORT ================= -->
+    <div id="aiModal" class="modal-backdrop hidden">
+        <div class="modal modal-lg">
+            <div class="modal-head">
+                <div>
+                    <h3>✨ Nhập File / AI Tạo Đề</h3>
+                    <div style="font-size:0.76rem;color:var(--text-muted);">Hỗ trợ Word (.docx), .txt, .md hoặc dán văn bản trực tiếp</div>
+                </div>
+                <button type="button" class="btn btn-icon btn-sm" data-close="aiModal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div>
+                    <label class="field-label" for="aiDeckTitle">Tên bộ đề</label>
+                    <input type="text" id="aiDeckTitle" class="input" placeholder="VD: Đề cương giữa kỳ Kỹ nghệ phần mềm...">
+                </div>
+
+                <div>
+                    <div class="field-label">Chế độ xử lý AI</div>
+                    <div class="choice-row">
+                        <button type="button" class="choice-card active" id="aiModeGenBtn">
+                            <strong>Tạo câu hỏi mới từ tài liệu</strong>
+                            <span>Đưa bài giảng/ghi chú, AI tự soạn câu hỏi, đáp án & giải thích.</span>
+                        </button>
+                        <button type="button" class="choice-card" id="aiModeParseBtn">
+                            <strong>Bóc tách đề trắc nghiệm có sẵn</strong>
+                            <span>Đưa file Word/văn bản đề thi, AI tự tách A/B/C/D & đáp án.</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="choice-row" id="aiGenOptions">
+                    <div>
+                        <label class="field-label" for="aiQuestionCount">Số lượng câu</label>
+                        <select id="aiQuestionCount" class="select">
+                            <option value="5">5 câu</option>
+                            <option value="10" selected>10 câu</option>
+                            <option value="15">15 câu</option>
+                            <option value="20">20 câu</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="aiDifficulty">Độ khó</label>
+                        <select id="aiDifficulty" class="select">
+                            <option value="Dễ">Dễ (Nhớ & Hiểu)</option>
+                            <option value="Trung bình" selected>Trung bình (Vận dụng)</option>
+                            <option value="Khó">Khó (Phân tích & Tình huống)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="dropzone" id="dropzone">
+                    <input type="file" id="fileInput" accept=".docx,.txt,.md" class="hidden">
+                    <div style="font-size:1.75rem;margin-bottom:0.25rem;">📄</div>
+                    <div style="font-weight:700;font-size:0.92rem;">Nhấn để chọn hoặc kéo thả file vào đây</div>
+                    <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.2rem;">Hỗ trợ <strong>.docx</strong> (tự nạp mammoth.js khi cần), <strong>.txt</strong>, <strong>.md</strong></div>
+                    <div id="uploadedFileName" class="hidden" style="margin-top:0.5rem;font-size:0.8rem;font-weight:700;color:var(--success);"></div>
+                </div>
+
+                <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+                        <label class="field-label" style="margin:0;" for="aiSourceText">Hoặc dán nội dung trực tiếp</label>
+                        <span id="charCountLabel" style="font-size:0.74rem;color:var(--text-muted);">0 ký tự</span>
+                    </div>
+                    <textarea id="aiSourceText" class="textarea" placeholder="Dán nội dung bài giảng hoặc danh sách câu hỏi trắc nghiệm vào đây..."></textarea>
+                </div>
+
+                <div id="aiErrorBox" class="alert alert-danger hidden"></div>
+                <div id="aiLoadingBox" class="alert alert-info hidden">
+                    <div class="spinner"></div>
+                    <div>
+                        <div style="font-weight:800;">Gemini AI đang xử lý tài liệu...</div>
+                        <div style="font-size:0.78rem;opacity:0.85;">Vui lòng chờ vài giây, bộ đề sẽ tự động lưu vào "Bộ đề của bạn".</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn" data-close="aiModal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="btnAiSubmit">✨ Tạo đề & Làm bài ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: HISTORY ================= -->
+    <div id="historyModal" class="modal-backdrop hidden">
+        <div class="modal">
+            <div class="modal-head">
+                <h3>🕘 Lịch sử làm bài</h3>
+                <button type="button" class="btn btn-icon btn-sm" data-close="historyModal">✕</button>
+            </div>
+            <div class="modal-body" id="historyList"></div>
+            <div class="modal-foot" style="justify-content:space-between;">
+                <button type="button" class="btn btn-danger btn-sm" id="btnClearHistory">Xóa lịch sử</button>
+                <button type="button" class="btn" data-close="historyModal">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: CONFIRM ================= -->
+    <div id="confirmModal" class="modal-backdrop hidden">
+        <div class="modal" style="max-width:420px;">
+            <div class="modal-head">
+                <h3 id="confirmTitle">Xác nhận</h3>
+                <button type="button" class="btn btn-icon btn-sm" data-close="confirmModal">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmDesc" style="font-size:0.92rem;color:var(--text-muted);"></p>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn" data-close="confirmModal">Hủy</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmOk">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================
+            // 1. DATA: 5 CHAPTERS & 55 HIGH-QUALITY QUESTIONS
+            // =========================================================
+            const TOPICS = [
+                {
+                    id: 'ch1_2',
+                    badge: 'Chap 1 & 2',
+                    icon: '🧭',
+                    title: '1. Giới thiệu & Yêu cầu kỹ sư phần mềm',
+                    desc: 'Khái niệm SE, sản phẩm phần mềm, 4 thuộc tính tốt, đạo đức ACM/IEEE & kỹ năng kỹ sư.'
+                },
+                {
+                    id: 'ch3',
+                    badge: 'Chap 3',
+                    icon: '🔀',
+                    title: '2. Quy trình phần mềm (Software Process)',
+                    desc: 'Waterfall, Incremental, Reuse-oriented, V-Model, Spiral, Agile (Scrum, XP, TDD).'
+                },
+                {
+                    id: 'ch4',
+                    badge: 'Chap 4',
+                    icon: '📝',
+                    title: '3. Kỹ nghệ yêu cầu (RE, Use Case & Activity)',
+                    desc: 'Functional vs Non-functional, quy trình RE, «include»/«extend», Decision, Fork/Join.'
+                },
+                {
+                    id: 'ch5_design',
+                    badge: 'Chap 5',
+                    icon: '🧱',
+                    title: '4. Thiết kế phần mềm (Software Design)',
+                    desc: 'Cohesion & Coupling, Layered, MVC, Repository, Pipe & Filter, Client-Server, UML.'
+                },
+                {
+                    id: 'ch5_scm',
+                    badge: 'Chap 5',
+                    icon: '📦',
+                    title: '5. Quản lý cấu hình (SCM)',
+                    desc: 'Version Management (Git/SVN), Baseline, Branch/Merge, CCB, Build & Release.'
+                }
+            ];
+
+            const QUESTION_BANK = [
+                // ===== CHAPTER 1 & 2: INTRO & ENGINEER REQUIREMENTS (11 câu) =====
+                {
+                    ch: 'ch1_2',
+                    q: 'Theo Ian Sommerville, Kỹ nghệ phần mềm (Software Engineering) là gì?',
+                    opts: [
+                        'Ngành kỹ thuật liên quan đến tất cả các khía cạnh sản xuất phần mềm từ đặc tả ban đầu đến bảo trì sau khi sử dụng.',
+                        'Chỉ là hoạt động viết mã nguồn bằng các ngôn ngữ lập trình hiện đại.',
+                        'Quá trình sản xuất linh kiện phần cứng máy tính.',
+                        'Công việc kiểm thử phần mềm sau khi đã phát hành.'
+                    ],
+                    ans: 0,
+                    exp: 'SE là một ngành kỹ thuật (engineering discipline) bao quát toàn bộ vòng đời phần mềm: đặc tả, phát triển, thẩm định và tiến hóa/bảo trì.'
+                },
+                {
+                    ch: 'ch1_2',
+                    q: 'Sự khác biệt cốt lõi giữa Generic products và Customized products là gì?',
+                    opts: [
+                        'Generic products do khách hàng đặt riêng; Customized products bán rộng rãi trên thị trường.',
+                        'Generic products do tổ chức phát triển kiểm soát đặc tả và bán ra thị trường mở; Customized products do khách hàng đặt hàng và kiểm soát đặc tả.',
+                        'Generic products không bao giờ cần bảo trì.',
+                        'Cả hai đều có cùng cách kiểm soát đặc tả.'
+                    ],
+                    ans: 1,
+                    exp: 'MS Word, Photoshop là Generic products. Hệ thống quản lý riêng cho một bệnh viện là Customized (Bespoke) product.'
+                },
+                {
+                    ch: 'ch1_2',
+                    q: 'Bốn thuộc tính cốt lõi của một phần mềm tốt theo Sommerville là:',
+                    opts: [
+                        'Maintainability, Dependability and Security, Efficiency, Acceptability.',
+                        'Popularity, Low cost, Colorful UI, Cloud-based.',
+                        'Portability, Free license, Multi-language, High RAM.',
+                        'Fast coding, No docs, Open-source, Mobile-first.'
+                    ],
+                    ans: 0,
+                    exp: '4 thuộc tính thiết yếu: Dễ bảo trì, Tin cậy & Bảo mật, Hiệu quả và Tính chấp nhận được.'
+                },
+                {
+                    ch: 'ch1_2',
+                    q: 'Thuộc tính "Acceptability" (Tính chấp nhận được) của phần mềm nhấn mạnh điều gì?',
+                    opts: [
+                        'Phần mềm phải miễn phí hoàn toàn.',
+                        'Phần mềm phải dễ hiểu, dễ sử dụng và tương thích với các hệ thống khác của người dùng.',
+                        'Phần mềm phải chạy trên phần cứng cũ 20 năm.',
+                        'Phần mềm không được sử dụng cơ sở dữ liệu.'
+                    ],
+                    ans: 1,
+                    exp: 'Acceptability đảm bảo phần mềm phù hợp với người dùng mục tiêu về tính dễ hiểu, khả dụng và khả năng tương thích.'
+                },
+                {
+                    ch: 'ch1_2',
+                    q: 'Bốn hoạt động nền tảng (Fundamental activities) có trong mọi quy trình phần mềm là:',
+                    opts: [
+                        'Specification, Development, Validation, Evolution.',
+                        'Coding, Selling, Advertising, Retiring.',
+                        'Hiring, Budgeting, Coding, Debugging.',
+                        'Planning, Drawing, Compiling, Printing.'
+                    ],
+                    ans: 0,
+                    exp: 'Đặc tả (Specification), Phát triển (Development), Thẩm định (Validation) và Tiến hóa (Evolution).'
+                },
+                {
+                    ch: 'ch1_2',
+                    q: 'Nguyên tắc đạo đức "Confidentiality" trong bộ quy tắc ACM/IEEE yêu cầu kỹ sư:',
+                    opts: [
+                        'Đăng mã nguồn công ty lên GitHub công khai.',
+                        'Tôn trọng bảo mật thông tin của khách hàng và nhà tuyển dụng bất kể có ký NDA hay không.',
+                        'Chỉ bảo mật khi được trả thêm phụ cấp.',
+                        'Chia sẻ dữ liệu khách hàng cho bên thứ ba nếu thấy hữu ích.'
+                    ],
+                    ans: 1,
+                    exp: 'Kỹ sư phần mềm có nghĩa vụ giữ bí mật thông tin của khách hàng/công ty kể cả khi không có hợp đồng NDA.'
+                },
+                {
+                    ch: 'ch1_2',
+                    q: 'Nguyên tắc đạo đức "Competence" (Năng lực) khuyên kỹ sư phần mềm điều gì?',
+                    opts: [
+                        'Nhận mọi dự án dù không đủ chuyên môn.',
+                        'Trung thực về trình độ và không cố tình nhận công việc vượt ngoài năng lực bản thân.',
+                        'Không cần học công nghệ mới.',
+                        'Luôn hứa thời gian hoàn thành ngắn nhất có thể.'
+                    ],
+                    ans: 1,
+                    exp: 'Competence đòi hỏi sự trung thực về năng lực chuyên môn và trách nhiệm khi nhận công việc.'
+                },
+                {
+                    ch: 'ch1_2',
+                    q: 'Tại sao kỹ năng giao tiếp (Communication skills) rất quan trọng với kỹ sư phần mềm?',
+                    opts: [
+                        'Để thay thế hoàn toàn việc viết mã nguồn.',
+                        'Vì phát triển phần mềm là làm việc nhóm và phải trao đổi thường xuyên với khách hàng để hiểu đúng yêu cầu.',
+                        'Để bán phần cứng máy tính.',
+                        'Vì trình biên dịch hiểu ngôn ngữ tự nhiên.'
+                    ],
+                    ans: 1,
+                    exp: 'Giao tiếp hiệu quả giúp thu thập yêu cầu chính xác, giảm hiểu lầm và phối hợp mượt mà trong team.'
+                },
+                {
+                    ch: 'ch1_2',
+                    q: 'Vai trò nào chịu trách nhiệm chính trong việc thu thập, phân tích và đặc tả yêu cầu nghiệp vụ?',
+                    opts: [
+                        'Business Analyst (BA) / Requirements Engineer',
+                        'Database Administrator (DBA)',
+                        'DevOps Engineer',
+                        'Network Technician'
+                    ],
+                    ans: 0,
+                    exp: 'BA là cầu nối giữa khách hàng và đội kỹ thuật để làm rõ và tài liệu hóa yêu cầu.'
+                },
+                {
+                    ch: 'ch1_2',
+                    q: 'Sự khác biệt chính giữa QA (Quality Assurance) và QC (Quality Control) là:',
+                    opts: [
+                        'QA tập trung vào quy trình để phòng ngừa lỗi; QC tập trung vào kiểm thử sản phẩm để phát hiện lỗi.',
+                        'QC viết code còn QA thiết kế giao diện.',
+                        'QA chỉ làm việc trên Windows.',
+                        'Hai khái niệm hoàn toàn giống nhau.'
+                    ],
+                    ans: 0,
+                    exp: 'QA hướng quy trình (prevent defects), còn QC hướng sản phẩm (detect defects).'
+                },
+                {
+                    ch: 'ch1_2',
+                    q: 'Trong dự án phần mềm, ai chịu trách nhiệm lập kế hoạch tiến độ, phân bổ nguồn lực và quản lý rủi ro?',
+                    opts: [
+                        'Project Manager (PM)',
+                        'Frontend Developer',
+                        'End-user',
+                        'Graphic Designer'
+                    ],
+                    ans: 0,
+                    exp: 'PM quản lý phạm vi, thời gian, chi phí, nhân sự và rủi ro của dự án.'
+                },
+
+                // ===== CHAPTER 3: SOFTWARE PROCESS (12 câu) =====
+                {
+                    ch: 'ch3',
+                    q: 'Đặc điểm nổi bật của mô hình Thác nước (Waterfall model) là:',
+                    opts: [
+                        'Các giai đoạn nối tiếp tuần tự; giai đoạn sau chỉ bắt đầu khi giai đoạn trước đã hoàn tất.',
+                        'Phát triển theo từng vòng lặp ngắn 2 tuần.',
+                        'Không cần viết tài liệu đặc tả.',
+                        'Cho phép thay đổi yêu cầu miễn phí bất cứ lúc nào.'
+                    ],
+                    ans: 0,
+                    exp: 'Waterfall là mô hình plan-driven tuyến tính, phù hợp khi yêu cầu rõ ràng và ít thay đổi.'
+                },
+                {
+                    ch: 'ch3',
+                    q: 'Nhược điểm lớn nhất của mô hình Waterfall là:',
+                    opts: [
+                        'Khó đáp ứng sự thay đổi yêu cầu sau khi đã bắt đầu; khách hàng chỉ thấy sản phẩm ở cuối dự án.',
+                        'Có quá nhiều bản phát hành sớm.',
+                        'Không có bước kiểm thử.',
+                        'Không thể lập kế hoạch tiến độ.'
+                    ],
+                    ans: 0,
+                    exp: 'Chi phí quay lại pha trước để sửa yêu cầu trong Waterfall rất cao.'
+                },
+                {
+                    ch: 'ch3',
+                    q: 'Lợi ích chính của mô hình Phát triển gia tăng (Incremental development) là:',
+                    opts: [
+                        'Giảm chi phí đáp ứng thay đổi yêu cầu và nhận phản hồi sớm từ khách hàng.',
+                        'Đảm bảo tài liệu cố định 100% trước khi code.',
+                        'Không bao giờ suy thoái cấu trúc hệ thống.',
+                        'Chỉ dùng cho dự án rất nhỏ.'
+                    ],
+                    ans: 0,
+                    exp: 'Incremental bàn giao dần từng phần chức năng, giúp điều chỉnh nhanh theo phản hồi thực tế.'
+                },
+                {
+                    ch: 'ch3',
+                    q: 'Trong Reuse-oriented Software Engineering, phần mềm được xây dựng chủ yếu bằng cách:',
+                    opts: [
+                        'Tích hợp và cấu hình các thành phần có sẵn (COTS, dịch vụ web, thư viện, framework).',
+                        'Tự viết lại mọi dòng code từ con số 0.',
+                        'Bỏ qua kiểm thử tích hợp.',
+                        'Giao khách hàng tự lập trình.'
+                    ],
+                    ans: 0,
+                    exp: 'Tái sử dụng giúp rút ngắn thời gian phát triển và giảm chi phí.'
+                },
+                {
+                    ch: 'ch3',
+                    q: 'Điểm đặc trưng cốt lõi của mô hình Xoắn ốc (Spiral Model) của Barry Boehm là:',
+                    opts: [
+                        'Nhấn mạnh vào phân tích và giảm thiểu rủi ro (Risk Analysis) ở mỗi vòng lặp.',
+                        'Loại bỏ hoàn toàn bản mẫu (prototype).',
+                        'Chỉ đi theo một đường thẳng.',
+                        'Không cần sự tham gia của khách hàng.'
+                    ],
+                    ans: 0,
+                    exp: 'Mỗi vòng lặp Spiral gồm: Mục tiêu -> Đánh giá & giảm rủi ro -> Phát triển & kiểm thử -> Lập kế hoạch tiếp.'
+                },
+                {
+                    ch: 'ch3',
+                    q: 'Trong mô hình chữ V (V-Model), mỗi giai đoạn ở nhánh trái tương ứng với điều gì ở nhánh phải?',
+                    opts: [
+                        'Một cấp độ kiểm thử tương ứng (Acceptance, System, Integration, Unit Testing).',
+                        'Một giai đoạn marketing.',
+                        'Một phiên bản tài liệu hướng dẫn.',
+                        'Không có mối liên hệ.'
+                    ],
+                    ans: 0,
+                    exp: 'Requirements <-> Acceptance Test; System Design <-> System Test; Architecture <-> Integration Test; Module <-> Unit Test.'
+                },
+                {
+                    ch: 'ch3',
+                    q: 'Theo Tuyên ngôn Agile (Agile Manifesto), giá trị nào được ưu tiên HƠN?',
+                    opts: [
+                        'Phần mềm chạy được (Working software) hơn là Tài liệu đầy đủ (Comprehensive documentation).',
+                        'Quy trình và công cụ hơn là Cá nhân và sự tương tác.',
+                        'Đàm phán hợp đồng hơn là Cộng tác với khách hàng.',
+                        'Bám sát kế hoạch hơn là Phản hồi với thay đổi.'
+                    ],
+                    ans: 0,
+                    exp: '4 giá trị Agile đề cao: Cá nhân & tương tác, Phần mềm chạy được, Cộng tác với khách hàng và Phản hồi với thay đổi.'
+                },
+                {
+                    ch: 'ch3',
+                    q: 'Trong Scrum, ai chịu trách nhiệm quản lý và ưu tiên Product Backlog?',
+                    opts: [
+                        'Product Owner (PO)',
+                        'Scrum Master',
+                        'QA Lead',
+                        'DevOps Engineer'
+                    ],
+                    ans: 0,
+                    exp: 'Product Owner đại diện cho giá trị nghiệp vụ và sắp xếp thứ tự ưu tiên của Product Backlog.'
+                },
+                {
+                    ch: 'ch3',
+                    q: 'Một Sprint trong Scrum thường kéo dài bao lâu?',
+                    opts: [
+                        '1 đến 4 tuần (phổ biến là 2 tuần).',
+                        '6 đến 12 tháng.',
+                        'Đúng 1 ngày.',
+                        'Không giới hạn thời gian.'
+                    ],
+                    ans: 0,
+                    exp: 'Sprint là khung thời gian cố định (time-boxed) từ 1-4 tuần.'
+                },
+                {
+                    ch: 'ch3',
+                    q: 'Cuộc họp Daily Scrum kéo dài tối đa bao lâu?',
+                    opts: [
+                        '15 phút',
+                        '60 phút',
+                        '2 giờ',
+                        'Nửa ngày'
+                    ],
+                    ans: 0,
+                    exp: 'Daily Scrum là stand-up meeting ngắn tối đa 15 phút mỗi ngày để đồng bộ công việc.'
+                },
+                {
+                    ch: 'ch3',
+                    q: 'Pair Programming và TDD là thực hành nổi bật của phương pháp Agile nào?',
+                    opts: [
+                        'Extreme Programming (XP)',
+                        'Waterfall',
+                        'V-Model',
+                        'Spiral'
+                    ],
+                    ans: 0,
+                    exp: 'XP nhấn mạnh các thực hành kỹ thuật như Pair Programming, TDD, CI và Refactoring.'
+                },
+                {
+                    ch: 'ch3',
+                    q: 'Chu trình chuẩn của Test-Driven Development (TDD) là:',
+                    opts: [
+                        'Red (viết test fail) -> Green (viết code pass) -> Refactor (tối ưu code).',
+                        'Code -> Deploy -> Test -> Fix.',
+                        'Skip test -> Release.',
+                        'Test tay -> Viết tài liệu.'
+                    ],
+                    ans: 0,
+                    exp: 'TDD viết bài kiểm thử tự động trước khi viết code triển khai.'
+                },
+
+                // ===== CHAPTER 4: RE, USE CASE & ACTIVITY DIAGRAM (12 câu) =====
+                {
+                    ch: 'ch4',
+                    q: 'Yêu cầu chức năng (Functional Requirements) mô tả điều gì?',
+                    opts: [
+                        'Các dịch vụ hệ thống phải cung cấp và cách hệ thống phản ứng với đầu vào cụ thể.',
+                        'Thời gian phản hồi dưới 2 giây.',
+                        'Ngôn ngữ lập trình và thư viện sử dụng.',
+                        'Chi phí thuê máy chủ.'
+                    ],
+                    ans: 0,
+                    exp: 'Functional Requirements xác định hệ thống LÀM GÌ.'
+                },
+                {
+                    ch: 'ch4',
+                    q: 'Ví dụ nào sau đây là Yêu cầu phi chức năng (Non-functional Requirement)?',
+                    opts: [
+                        'Hệ thống phải phản hồi tìm kiếm trong vòng 1.5 giây với 10.000 người dùng đồng thời.',
+                        'Cho phép sinh viên đăng ký môn học.',
+                        'Người dùng có thể hủy đơn hàng.',
+                        'Quản trị viên có thể thêm tài khoản mới.'
+                    ],
+                    ans: 0,
+                    exp: 'Non-functional Requirements mô tả ràng buộc và chất lượng hệ thống (hiệu năng, bảo mật, độ tin cậy...).'
+                },
+                {
+                    ch: 'ch4',
+                    q: 'Yêu cầu người dùng (User Requirements) nên được viết như thế nào?',
+                    opts: [
+                        'Bằng ngôn ngữ tự nhiên kèm sơ đồ đơn giản để khách hàng không chuyên dễ hiểu.',
+                        'Bằng mã giả và câu lệnh SQL.',
+                        'Bằng mã nguồn hoàn chỉnh.',
+                        'Chỉ bằng thuật ngữ mật mã học.'
+                    ],
+                    ans: 0,
+                    exp: 'User requirements hướng tới khách hàng và người dùng cuối.'
+                },
+                {
+                    ch: 'ch4',
+                    q: 'Bốn hoạt động chính trong quy trình Kỹ nghệ yêu cầu (RE Process) là:',
+                    opts: [
+                        'Elicitation & Analysis, Specification, Validation, Management.',
+                        'Coding, Testing, Deploying, Monitoring.',
+                        'Planning, Hiring, Paying, Auditing.',
+                        'Drawing, Printing, Selling, Retiring.'
+                    ],
+                    ans: 0,
+                    exp: 'Thu thập & phân tích, Đặc tả, Thẩm định và Quản lý yêu cầu.'
+                },
+                {
+                    ch: 'ch4',
+                    q: 'Mục đích của Requirements Validation là gì?',
+                    opts: [
+                        'Đảm bảo yêu cầu đã định nghĩa đầy đủ, nhất quán và đúng với mong muốn thực sự của khách hàng.',
+                        'Triển khai phần mềm lên server thật.',
+                        'Tối ưu tốc độ truy vấn SQL.',
+                        'Viết hướng dẫn cài đặt.'
+                    ],
+                    ans: 0,
+                    exp: 'Validation đảm bảo "building the right system".'
+                },
+                {
+                    ch: 'ch4',
+                    q: 'Trong Use Case Diagram, "Actor" đại diện cho:',
+                    opts: [
+                        'Vai trò (người dùng, hệ thống khác, thiết bị) tương tác trực tiếp với hệ thống.',
+                        'Một bảng trong cơ sở dữ liệu.',
+                        'Một biến toàn cục.',
+                        'Một file CSS.'
+                    ],
+                    ans: 0,
+                    exp: 'Actor nằm ngoài ranh giới hệ thống và tương tác qua các Use Case.'
+                },
+                {
+                    ch: 'ch4',
+                    q: 'Quan hệ A --«include»--> B trong Use Case Diagram có nghĩa là:',
+                    opts: [
+                        'Hành vi của B là bắt buộc và luôn được thực hiện khi A chạy.',
+                        'B là tùy chọn không bắt buộc.',
+                        'A là lớp con của B.',
+                        'B ngăn không cho A chạy.'
+                    ],
+                    ans: 0,
+                    exp: '«include» thể hiện chức năng dùng chung bắt buộc.'
+                },
+                {
+                    ch: 'ch4',
+                    q: 'Quan hệ B --«extend»--> A trong Use Case Diagram có nghĩa là:',
+                    opts: [
+                        'B là hành vi tùy chọn, chỉ mở rộng cho A trong một số điều kiện cụ thể.',
+                        'B bắt buộc luôn chạy trước A.',
+                        'A và B loại trừ lẫn nhau.',
+                        'A là tác nhân ngoài.'
+                    ],
+                    ans: 0,
+                    exp: 'Mũi tên «extend» đi từ use case mở rộng (B) trỏ về base use case (A).'
+                },
+                {
+                    ch: 'ch4',
+                    q: 'Activity Diagram trong UML chủ yếu dùng để mô hình hóa điều gì?',
+                    opts: [
+                        'Luồng công việc (workflow), quy trình nghiệp vụ và xử lý tuần tự/song song.',
+                        'Cấu trúc bảng cơ sở dữ liệu.',
+                        'Sơ đồ mạng vật lý.',
+                        'Thứ tự biên dịch mã nguồn.'
+                    ],
+                    ans: 0,
+                    exp: 'Activity Diagram mô tả động lực của quy trình qua Action, Decision, Fork/Join.'
+                },
+                {
+                    ch: 'ch4',
+                    q: 'Trong Activity Diagram, hình thoi có 1 đầu vào và nhiều đầu ra gắn điều kiện [guard] là:',
+                    opts: [
+                        'Decision node (Nút rẽ nhánh quyết định).',
+                        'Initial node.',
+                        'Fork node.',
+                        'Final node.'
+                    ],
+                    ans: 0,
+                    exp: 'Decision node dùng để rẽ nhánh logic theo điều kiện.'
+                },
+                {
+                    ch: 'ch4',
+                    q: 'Cặp thanh đậm "Fork" và "Join" trong Activity Diagram biểu diễn:',
+                    opts: [
+                        'Các hoạt động chạy đồng thời / song song.',
+                        'Chú thích văn bản.',
+                        'Vòng lặp vô tận.',
+                        'Nút bắt đầu và kết thúc.'
+                    ],
+                    ans: 0,
+                    exp: 'Fork tách luồng song song; Join đồng bộ đợi các luồng song song hoàn tất.'
+                },
+                {
+                    ch: 'ch4',
+                    q: 'Swimlane (Làn bơi) trong Activity Diagram có tác dụng gì?',
+                    opts: [
+                        'Phân nhóm hoạt động để làm rõ ai/bộ phận nào chịu trách nhiệm thực hiện.',
+                        'Tăng tốc độ chương trình.',
+                        'Thay thế nút kết thúc.',
+                        'Đo dung lượng bộ nhớ.'
+                    ],
+                    ans: 0,
+                    exp: 'Swimlane chia biểu đồ theo vai trò (Khách hàng, Hệ thống, Kho...).'
+                },
+
+                // ===== CHAPTER 5: SOFTWARE DESIGN (10 câu) =====
+                {
+                    ch: 'ch5_design',
+                    q: 'Mục tiêu thiết kế mô-đun tốt nhất trong Kỹ nghệ phần mềm là:',
+                    opts: [
+                        'High Cohesion (kết dính cao) và Low Coupling (ghép nối thấp).',
+                        'Low Cohesion và High Coupling.',
+                        'High Cohesion và High Coupling.',
+                        'Low Cohesion và Low Coupling.'
+                    ],
+                    ans: 0,
+                    exp: 'Giúp hệ thống dễ bảo trì, dễ hiểu, dễ kiểm thử và tái sử dụng.'
+                },
+                {
+                    ch: 'ch5_design',
+                    q: 'Coupling (Tính ghép nối) đo lường điều gì?',
+                    opts: [
+                        'Mức độ phụ thuộc lẫn nhau giữa các module/class khác nhau.',
+                        'Số dòng code trong một hàm.',
+                        'Tốc độ mạng.',
+                        'Mức độ gắn kết nội bộ trong 1 module.'
+                    ],
+                    ans: 0,
+                    exp: 'Coupling càng thấp thì sửa một module càng ít ảnh hưởng module khác.'
+                },
+                {
+                    ch: 'ch5_design',
+                    q: 'Nguyên tắc tương tác cơ bản trong Kiến trúc phân lớp (Layered Architecture) là:',
+                    opts: [
+                        'Mỗi lớp chỉ giao tiếp trực tiếp với lớp liền kề ngay bên dưới/trên nó.',
+                        'Lớp giao diện truy cập thẳng vào ổ cứng.',
+                        'Gộp tất cả vào 1 file.',
+                        'Tối đa chỉ được có 2 lớp.'
+                    ],
+                    ans: 0,
+                    exp: 'Tách biệt mối quan tâm (UI -> Business -> Data Access -> DB).'
+                },
+                {
+                    ch: 'ch5_design',
+                    q: 'Trong mô hình MVC, thành phần "Controller" có nhiệm vụ gì?',
+                    opts: [
+                        'Tiếp nhận input người dùng, điều phối Model xử lý nghiệp vụ và chọn View hiển thị.',
+                        'Lưu trữ trực tiếp bảng dữ liệu SQL.',
+                        'Chỉ viết mã CSS.',
+                        'Thay thế trình duyệt.'
+                    ],
+                    ans: 0,
+                    exp: 'Controller làm cầu nối điều phối giữa View và Model.'
+                },
+                {
+                    ch: 'ch5_design',
+                    q: 'Kiến trúc Repository phù hợp nhất khi nào?',
+                    opts: [
+                        'Nhiều hệ thống con cần chia sẻ và thao tác trên một kho dữ liệu lớn chung (như IDE, CAD).',
+                        'Ứng dụng chỉ có 1 nút bấm không dữ liệu.',
+                        'Các thành phần không chia sẻ dữ liệu.',
+                        'Trang web HTML tĩnh.'
+                    ],
+                    ans: 0,
+                    exp: 'Repository tập trung dữ liệu tại một kho chung.'
+                },
+                {
+                    ch: 'ch5_design',
+                    q: 'Trong kiến trúc Pipe and Filter, dữ liệu di chuyển như thế nào?',
+                    opts: [
+                        'Qua chuỗi bước xử lý (Filters), đầu ra bước trước là đầu vào bước sau qua đường truyền (Pipes).',
+                        'Bị xóa sau bước đầu tiên.',
+                        'Chạy ngẫu nhiên không thứ tự.',
+                        'Chỉ dùng cho giao diện.'
+                    ],
+                    ans: 0,
+                    exp: 'Phù hợp xử lý dòng dữ liệu và trình biên dịch (compiler).'
+                },
+                {
+                    ch: 'ch5_design',
+                    q: 'Ưu điểm nổi bật của kiến trúc Client-Server là:',
+                    opts: [
+                        'Dữ liệu tập trung dễ quản lý/bảo mật trên Server và phục vụ nhiều Client qua mạng.',
+                        'Không cần mạng vẫn gọi được Server.',
+                        'Server sập mọi Client vẫn chạy đủ chức năng.',
+                        'Không tốn chi phí Server.'
+                    ],
+                    ans: 0,
+                    exp: 'Dễ mở rộng thêm Client và quản trị dữ liệu tập trung.'
+                },
+                {
+                    ch: 'ch5_design',
+                    q: 'Biểu đồ UML nào thể hiện cấu trúc tĩnh (lớp, thuộc tính, phương thức, quan hệ)?',
+                    opts: [
+                        'Class Diagram',
+                        'Sequence Diagram',
+                        'Activity Diagram',
+                        'Use Case Diagram'
+                    ],
+                    ans: 0,
+                    exp: 'Class Diagram mô tả cấu trúc tĩnh hướng đối tượng.'
+                },
+                {
+                    ch: 'ch5_design',
+                    q: 'Khác biệt giữa Aggregation (hình thoi rỗng) và Composition (hình thoi đặc) là:',
+                    opts: [
+                        'Composition gắn bó sống-chết (hủy cha thì con bị hủy theo); Aggregation lỏng lẻo hơn.',
+                        'Aggregation chặt chẽ hơn Composition.',
+                        'Không có khác biệt.',
+                        'Composition chỉ dùng cho giao diện.'
+                    ],
+                    ans: 0,
+                    exp: 'Ví dụ Composition: Nhà-Phòng; Aggregation: Khoa-Giáo viên.'
+                },
+                {
+                    ch: 'ch5_design',
+                    q: 'Sequence Diagram nhấn mạnh vào khía cạnh nào?',
+                    opts: [
+                        'Thứ tự trao đổi thông điệp giữa các đối tượng theo trục thời gian.',
+                        'Cấu trúc thư mục.',
+                        'Chi phí máy chủ.',
+                        'Phân quyền người dùng.'
+                    ],
+                    ans: 0,
+                    exp: 'Trục dọc thể hiện dòng thời gian từ trên xuống dưới.'
+                },
+
+                // ===== CHAPTER 5: SCM (10 câu) =====
+                {
+                    ch: 'ch5_scm',
+                    q: 'Quản lý cấu hình phần mềm (SCM) nhằm mục đích chính là:',
+                    opts: [
+                        'Quản lý sự thay đổi có hệ thống để đảm bảo toàn vẹn, truy vết và tái tạo phiên bản.',
+                        'Thay thế Tester.',
+                        'Chỉ sao lưu ảnh cá nhân.',
+                        'Tăng xung nhịp CPU.'
+                    ],
+                    ans: 0,
+                    exp: 'SCM kiểm soát thay đổi của mã nguồn, tài liệu, cấu hình và thư viện.'
+                },
+                {
+                    ch: 'ch5_scm',
+                    q: 'Bốn hoạt động chính của SCM theo Sommerville là:',
+                    opts: [
+                        'Version Management, System Building, Change Management, Release Management.',
+                        'Design, Coding, Selling, Advertising.',
+                        'Interviews, Surveys, Wireframes, Prototypes.',
+                        'Unit, Integration, System, Acceptance.'
+                    ],
+                    ans: 0,
+                    exp: '4 trụ cột SCM: Quản lý phiên bản, Build, Quản lý thay đổi và Quản lý phát hành.'
+                },
+                {
+                    ch: 'ch5_scm',
+                    q: 'Khái niệm "Baseline" trong SCM là:',
+                    opts: [
+                        'Phiên bản/tập thành phần đã được phê duyệt chính thức làm mốc chuẩn cho các thay đổi sau này.',
+                        'Dòng code đầu tiên.',
+                        'Màu nền giao diện.',
+                        'Ngày kết thúc dự án.'
+                    ],
+                    ans: 0,
+                    exp: 'Mọi thay đổi lên baseline phải đi qua quy trình kiểm soát thay đổi.'
+                },
+                {
+                    ch: 'ch5_scm',
+                    q: 'Khác biệt cốt lõi giữa Git (DVCS) và SVN (CVCS) là:',
+                    opts: [
+                        'Git lưu bản sao đầy đủ repository và lịch sử trên từng máy local; SVN phụ thuộc server trung tâm.',
+                        'Git không có branch/merge.',
+                        'SVN không cần server.',
+                        'Git chỉ chạy trên Windows.'
+                    ],
+                    ans: 0,
+                    exp: 'DVCS cho phép commit, tạo nhánh và xem lịch sử ngay cả khi offline.'
+                },
+                {
+                    ch: 'ch5_scm',
+                    q: 'Thao tác "Branching" trong Git dùng để:',
+                    opts: [
+                        'Tạo dòng phát triển độc lập để làm tính năng/sửa lỗi mà không ảnh hưởng nhánh chính.',
+                        'Xóa lịch sử commit.',
+                        'Biên dịch code sang .exe.',
+                        'Triển khai trực tiếp lên server.'
+                    ],
+                    ans: 0,
+                    exp: 'Branching giúp phát triển song song an toàn trước khi merge.'
+                },
+                {
+                    ch: 'ch5_scm',
+                    q: 'Hiện tượng "Merge Conflict" xảy ra khi nào?',
+                    opts: [
+                        'Hai nhánh cùng chỉnh sửa khác nhau trên cùng một dòng code của cùng một file khi merge.',
+                        'Chỉ khi xóa toàn bộ project.',
+                        'Khi mất mạng Internet.',
+                        'Khi tạo tag mới.'
+                    ],
+                    ans: 0,
+                    exp: 'Cần lập trình viên kiểm tra và giải quyết xung đột thủ công.'
+                },
+                {
+                    ch: 'ch5_scm',
+                    q: 'Trong Change Management, "CCB" là viết tắt của:',
+                    opts: [
+                        'Change Control Board (Hội đồng kiểm soát thay đổi).',
+                        'Code Compilation Buffer.',
+                        'Central Coding Branch.',
+                        'Customer Care Business.'
+                    ],
+                    ans: 0,
+                    exp: 'CCB có thẩm quyền đánh giá, duyệt hoặc từ chối Change Request.'
+                },
+                {
+                    ch: 'ch5_scm',
+                    q: 'Trước khi CCB phê duyệt một Change Request (CR), cần thực hiện bước gì?',
+                    opts: [
+                        'Phân tích tác động (Impact Analysis) về chi phí, thời gian, rủi ro và module ảnh hưởng.',
+                        'Đẩy thẳng lên production.',
+                        'Xóa phiên bản cũ.',
+                        'Không cần đánh giá.'
+                    ],
+                    ans: 0,
+                    exp: 'Impact Analysis giúp đưa ra quyết định chính xác.'
+                },
+                {
+                    ch: 'ch5_scm',
+                    q: 'Hoạt động "System Building" bao gồm:',
+                    opts: [
+                        'Tự động biên dịch, liên kết thư viện đúng phiên bản và đóng gói thành sản phẩm thực thi.',
+                        'Thiết kế logo.',
+                        'Thu thập yêu cầu.',
+                        'Họp Daily Scrum.'
+                    ],
+                    ans: 0,
+                    exp: 'Đảm bảo quá trình đóng gói lặp lại chính xác và nhất quán.'
+                },
+                {
+                    ch: 'ch5_scm',
+                    q: 'Release Management cần lưu trữ những gì cho mỗi bản phát hành?',
+                    opts: [
+                        'Mã nguồn đúng phiên bản (tag), cấu hình, thư viện phụ thuộc, tài liệu và Release Notes.',
+                        'Chỉ mật khẩu máy cá nhân.',
+                        'Chỉ báo cáo tài chính.',
+                        'Xóa sạch phiên bản cũ.'
+                    ],
+                    ans: 0,
+                    exp: 'Để có thể tái tạo (reproduce) chính xác bản phát hành khi cần sửa lỗi.'
+                }
+            ];
+
+            // =========================================================
+            // 2. STATE & STORAGE
+            // =========================================================
+            const HISTORY_KEY = 'se_quiz_history_v2';
+            const CUSTOM_DECKS_KEY = 'se_custom_decks_v2';
+            const THEME_KEY = 'se_quiz_theme_v2';
+
+            const state = {
+                selectedTopic: 'all',
+                mode: 'practice',
+                count: 20,
+                questions: [],
+                currentIndex: 0,
+                answers: {},
+                flagged: {},
+                timerInterval: null,
+                secondsLeft: 0,
+                reviewFilter: 'all',
+                aiMode: 'generate',
+                confirmCallback: null
+            };
+
+            function $(id) {
+                return document.getElementById(id);
+            }
+
+            function safeParseJSON(key, fallback) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    return raw ? JSON.parse(raw) : fallback;
+                } catch (err) {
+                    return fallback;
+                }
+            }
+
+            function getHistory() {
+                return safeParseJSON(HISTORY_KEY, []);
+            }
+
+            function saveHistory(entry) {
+                try {
+                    const list = getHistory();
+                    list.unshift(entry);
+                    localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 30)));
+                } catch (err) {
+                    // ignore storage quota errors
+                }
+            }
+
+            function getCustomDecks() {
+                return safeParseJSON(CUSTOM_DECKS_KEY, []);
+            }
+
+            function saveCustomDecks(decks) {
+                try {
+                    localStorage.setItem(CUSTOM_DECKS_KEY, JSON.stringify(decks));
+                } catch (err) {
+                    // ignore storage quota errors
+                }
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function shuffleArray(arr) {
+                const copy = arr.slice();
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const tmp = copy[i];
+                    copy[i] = copy[j];
+                    copy[j] = tmp;
+                }
+                return copy;
+            }
+
+            // =========================================================
+            // 3. MODAL HELPERS
+            // =========================================================
+            function openModal(id) {
+                const el = $(id);
+                if (el) el.classList.remove('hidden');
+            }
+
+            function closeModal(id) {
+                const el = $(id);
+                if (el) el.classList.add('hidden');
+            }
+
+            function showConfirm(title, desc, onConfirm) {
+                $('confirmTitle').textContent = title;
+                $('confirmDesc').textContent = desc;
+                state.confirmCallback = onConfirm;
+                openModal('confirmModal');
+            }
+
+            // =========================================================
+            // 4. THEME
+            // =========================================================
+            function applyTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                $('btnThemeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+                try {
+                    localStorage.setItem(THEME_KEY, theme);
+                } catch (err) {}
+            }
+
+            function toggleTheme() {
+                const current = document.documentElement.getAttribute('data-theme') || 'light';
+                applyTheme(current === 'dark' ? 'light' : 'dark');
+            }
+
+            // =========================================================
+            // 5. HOME RENDERING
+            // =========================================================
+            function findTopicInfo(topicId) {
+                if (topicId === 'all') {
+                    return { id: 'all', title: 'Tổng hợp tất cả các chương' };
+                }
+                const builtIn = TOPICS.find(t => t.id === topicId);
+                if (builtIn) return builtIn;
+                return getCustomDecks().find(d => d.id === topicId) || null;
+            }
+
+            function getQuestionPool(topicId) {
+                if (topicId === 'all') return QUESTION_BANK.slice();
+                const custom = getCustomDecks().find(d => d.id === topicId);
+                if (custom && Array.isArray(custom.questions)) return custom.questions.slice();
+                return QUESTION_BANK.filter(q => q.ch === topicId);
+            }
+
+            function updateHomeStats() {
+                const history = getHistory();
+                const best = history.length ? Math.max(...history.map(h => h.percent)) + '%' : '--%';
+                $('homeStatsText').textContent = `Đã làm: ${history.length} lượt • Cao nhất: ${best}`;
+            }
+
+            function renderTopics() {
+                const grid = $('topicsGrid');
+                const history = getHistory();
+                grid.innerHTML = TOPICS.map(t => {
+                    const count = QUESTION_BANK.filter(q => q.ch === t.id).length;
+                    const attempts = history.filter(h => h.topicId === t.id);
+                    const best = attempts.length ? Math.max(...attempts.map(h => h.percent)) + '%' : 'Chưa làm';
+                    return `
+                        <div class="card clickable" data-topic-id="${t.id}">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon">${t.icon}</div>
+                                    <span class="pill">${escapeHtml(t.badge)}</span>
+                                </div>
+                                <h3>${escapeHtml(t.title)}</h3>
+                                <p>${escapeHtml(t.desc)}</p>
+                            </div>
+                            <div class="card-foot">
+                                <span>${count} câu hỏi</span>
+                                <span style="color:var(--primary);">Cao nhất: ${best}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                grid.querySelectorAll('[data-topic-id]').forEach(card => {
+                    card.addEventListener('click', () => {
+                        openConfigModal(card.getAttribute('data-topic-id'));
+                    });
+                });
+            }
+
+            function renderCustomDecks() {
+                const decks = getCustomDecks();
+                const section = $('customDecksSection');
+                const grid = $('customDecksGrid');
+
+                if (decks.length === 0) {
+                    section.classList.add('hidden');
+                    return;
+                }
+                section.classList.remove('hidden');
+                const history = getHistory();
+
+                grid.innerHTML = decks.map(d => {
+                    const attempts = history.filter(h => h.topicId === d.id);
+                    const best = attempts.length ? Math.max(...attempts.map(h => h.percent)) + '%' : 'Chưa làm';
+                    return `
+                        <div class="card">
+                            <div class="clickable" data-custom-open="${escapeHtml(d.id)}" style="cursor:pointer;">
+                                <div class="card-top">
+                                    <div class="card-icon">✨</div>
+                                    <span class="pill pill-primary">Bộ đề AI</span>
+                                </div>
+                                <h3>${escapeHtml(d.title)}</h3>
+                                <p>${escapeHtml(d.createdAt || '')}</p>
+                            </div>
+                            <div class="card-foot">
+                                <span>${d.questions.length} câu • Cao nhất: ${best}</span>
+                                <button type="button" class="btn btn-danger btn-sm" data-custom-del="${escapeHtml(d.id)}">Xóa</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                grid.querySelectorAll('[data-custom-open]').forEach(el => {
+                    el.addEventListener('click', () => {
+                        openConfigModal(el.getAttribute('data-custom-open'));
+                    });
+                });
+
+                grid.querySelectorAll('[data-custom-del]').forEach(btn => {
+                    btn.addEventListener('click', e => {
+                        e.stopPropagation();
+                        const deckId = btn.getAttribute('data-custom-del');
+                        showConfirm('Xóa bộ đề?', 'Bạn có chắc muốn xóa bộ đề tự tạo này không?', () => {
+                            saveCustomDecks(getCustomDecks().filter(d => d.id !== deckId));
+                            renderCustomDecks();
+                        });
+                    });
+                });
+            }
+
+            function goHome() {
+                clearInterval(state.timerInterval);
+                $('quizView').classList.add('hidden');
+                $('resultView').classList.add('hidden');
+                $('homeView').classList.remove('hidden');
+                renderTopics();
+                renderCustomDecks();
+                updateHomeStats();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // =========================================================
+            // 6. QUIZ CONFIG & START
+            // =========================================================
+            function openConfigModal(topicId) {
+                state.selectedTopic = topicId;
+                const info = findTopicInfo(topicId);
+                const poolLen = getQuestionPool(topicId).length;
+                $('configTopicLabel').textContent = `${info ? info.title : topicId} (${poolLen} câu có sẵn)`;
+                openModal('configModal');
+            }
+
+            function selectMode(mode) {
+                state.mode = mode;
+                $('modePracticeBtn').classList.toggle('active', mode === 'practice');
+                $('modeExamBtn').classList.toggle('active', mode === 'exam');
+            }
+
+            function selectCount(count) {
+                state.count = count;
+                document.querySelectorAll('.count-btn').forEach(btn => {
+                    const active = btn.getAttribute('data-count') === String(count);
+                    btn.classList.toggle('btn-primary', active);
+                });
+            }
+
+            function startQuiz() {
+                closeModal('configModal');
+                let pool = getQuestionPool(state.selectedTopic);
+                if (pool.length === 0) return;
+
+                if ($('shuffleQuestions').checked) {
+                    pool = shuffleArray(pool);
+                }
+                if (state.count !== 'all') {
+                    pool = pool.slice(0, Math.min(Number(state.count), pool.length));
+                }
+
+                const doShuffleOpts = $('shuffleOptions').checked;
+                state.questions = pool.map(q => {
+                    let displayOpts = q.opts.map((text, idx) => ({
+                        text,
+                        isCorrect: idx === q.ans
+                    }));
+                    if (doShuffleOpts) {
+                        displayOpts = shuffleArray(displayOpts);
+                    }
+                    return {
+                        ch: q.ch,
+                        q: q.q,
+                        exp: q.exp || 'Không có giải thích chi tiết.',
+                        displayOpts,
+                        correctIndex: displayOpts.findIndex(o => o.isCorrect)
+                    };
+                });
+
+                state.currentIndex = 0;
+                state.answers = {};
+                state.flagged = {};
+
+                $('homeView').classList.add('hidden');
+                $('resultView').classList.add('hidden');
+                $('quizView').classList.remove('hidden');
+
+                const info = findTopicInfo(state.selectedTopic);
+                $('quizTitle').textContent = info ? info.title : 'Bài kiểm tra';
+                $('quizModeLabel').textContent = state.mode === 'practice' ? 'Chế độ Luyện tập' : 'Chế độ Thi thử';
+
+                clearInterval(state.timerInterval);
+                if (state.mode === 'exam') {
+                    state.secondsLeft = state.questions.length * 45;
+                    $('timerBox').classList.remove('hidden');
+                    updateTimerDisplay();
+                    state.timerInterval = setInterval(() => {
+                        state.secondsLeft -= 1;
+                        updateTimerDisplay();
+                        if (state.secondsLeft <= 0) {
+                            clearInterval(state.timerInterval);
+                            submitQuiz();
+                        }
+                    }, 1000);
+                } else {
+                    $('timerBox').classList.add('hidden');
+                }
+
+                renderQuestion();
+                renderNavigator();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function updateTimerDisplay() {
+                const safe = Math.max(0, state.secondsLeft);
+                const m = String(Math.floor(safe / 60)).padStart(2, '0');
+                const s = String(safe % 60).padStart(2, '0');
+                $('timerDisplay').textContent = `${m}:${s}`;
+            }
+
+            // =========================================================
+            // 7. QUIZ INTERACTION
+            // =========================================================
+            function renderQuestion() {
+                const q = state.questions[state.currentIndex];
+                const total = state.questions.length;
+                const topicObj = TOPICS.find(t => t.id === q.ch);
+
+                $('questionChapterBadge').textContent = topicObj ? topicObj.badge : 'Bộ đề AI';
+                $('questionProgressText').textContent = `Câu ${state.currentIndex + 1} / ${total}`;
+                $('answeredCountText').textContent = `Đã trả lời: ${Object.keys(state.answers).length}/${total}`;
+                $('progressFill').style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+                $('questionText').textContent = q.q;
+
+                const isFlagged = Boolean(state.flagged[state.currentIndex]);
+                $('btnFlagQuestion').textContent = isFlagged ? '🚩 Đã đánh dấu' : '🏳 Đánh dấu';
+
+                const letters = ['A', 'B', 'C', 'D'];
+                const userAns = state.answers[state.currentIndex];
+                const hasAnswered = userAns !== undefined;
+
+                const container = $('optionsContainer');
+                container.innerHTML = q.displayOpts.map((opt, idx) => {
+                    let cls = 'option-btn';
+                    if (state.mode === 'practice' && hasAnswered) {
+                        if (idx === q.correctIndex) cls += ' correct';
+                        else if (idx === userAns && idx !== q.correctIndex) cls += ' wrong';
+                    } else if (userAns === idx) {
+                        cls += ' selected';
+                    }
+                    return `
+                        <button type="button" class="${cls}" data-opt-idx="${idx}">
+                            <span class="option-key">${letters[idx] || idx + 1}</span>
+                            <span>${escapeHtml(opt.text)}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                container.querySelectorAll('[data-opt-idx]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.answers[state.currentIndex] = Number(btn.getAttribute('data-opt-idx'));
+                        renderQuestion();
+                        renderNavigator();
+                    });
+                });
+
+                if (state.mode === 'practice' && hasAnswered) {
+                    $('explanationBox').classList.remove('hidden');
+                    $('explanationText').textContent = ' ' + q.exp;
+                } else {
+                    $('explanationBox').classList.add('hidden');
+                }
+
+                $('btnPrevQuestion').disabled = state.currentIndex === 0;
+                $('btnNextQuestion').textContent = state.currentIndex === total - 1 ? 'Nộp bài ✓' : 'Câu tiếp →';
+            }
+
+            function renderNavigator() {
+                const grid = $('navigatorGrid');
+                grid.innerHTML = state.questions.map((q, idx) => {
+                    let cls = 'nav-dot';
+                    const ans = state.answers[idx];
+                    if (ans !== undefined) {
+                        if (state.mode === 'practice') {
+                            cls += ans === q.correctIndex ? ' correct' : ' wrong';
+                        } else {
+                            cls += ' answered';
+                        }
+                    }
+                    if (state.flagged[idx]) cls += ' flagged';
+                    if (idx === state.currentIndex) cls += ' current';
+                    return `<button type="button" class="${cls}" data-nav-idx="${idx}">${idx + 1}</button>`;
+                }).join('');
+
+                grid.querySelectorAll('[data-nav-idx]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.currentIndex = Number(btn.getAttribute('data-nav-idx'));
+                        renderQuestion();
+                        renderNavigator();
+                    });
+                });
+            }
+
+            function confirmSubmitQuiz() {
+                const unanswered = state.questions.length - Object.keys(state.answers).length;
+                const msg = unanswered > 0
+                    ? `Bạn còn ${unanswered} câu chưa trả lời. Bạn có chắc muốn nộp bài ngay?`
+                    : 'Bạn đã hoàn thành tất cả câu hỏi. Nhấn Đồng ý để xem điểm chi tiết.';
+                showConfirm('Nộp bài kiểm tra?', msg, submitQuiz);
+            }
+
+            function submitQuiz() {
+                clearInterval(state.timerInterval);
+
+                let correct = 0;
+                const chStats = {};
+                state.questions.forEach((q, idx) => {
+                    if (!chStats[q.ch]) chStats[q.ch] = { total: 0, correct: 0 };
+                    chStats[q.ch].total += 1;
+                    if (state.answers[idx] === q.correctIndex) {
+                        correct += 1;
+                        chStats[q.ch].correct += 1;
+                    }
+                });
+
+                const total = state.questions.length;
+                const percent = total ? Math.round((correct / total) * 100) : 0;
+                const info = findTopicInfo(state.selectedTopic);
+
+                saveHistory({
+                    date: new Date().toLocaleString('vi-VN'),
+                    topicId: state.selectedTopic,
+                    topicTitle: info ? info.title : 'Bài kiểm tra',
+                    mode: state.mode,
+                    correct,
+                    total,
+                    percent
+                });
+
+                $('quizView').classList.add('hidden');
+                $('resultView').classList.remove('hidden');
+
+                $('resultPercent').textContent = `${percent}%`;
+                $('resultFraction').textContent = `${correct} / ${total}`;
+                $('resultHeadline').textContent =
+                    percent >= 90 ? 'Xuất sắc! Bạn nắm rất vững kiến thức!' :
+                    percent >= 70 ? 'Làm tốt lắm! Đã sẵn sàng ôn sâu hơn.' :
+                    percent >= 50 ? 'Khá ổn! Hãy ôn lại các chương yếu bên dưới.' :
+                    'Cần ôn tập thêm nhé!';
+
+                $('chapterBreakdown').innerHTML = Object.entries(chStats).map(([chId, s]) => {
+                    const t = TOPICS.find(item => item.id === chId);
+                    const p = Math.round((s.correct / s.total) * 100);
+                    const color = p >= 75 ? 'var(--success)' : (p >= 50 ? 'var(--warning)' : 'var(--danger)');
+                    return `
+                        <div style="padding:0.85rem;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);">
+                            <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;">
+                                <span>${escapeHtml(t ? t.title : 'Bộ đề AI')}</span>
+                                <span>${s.correct}/${s.total} (${p}%)</span>
+                            </div>
+                            <div class="bar-track">
+                                <div class="bar-fill" style="width:${p}%;background:${color};"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                renderReview('all');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function renderReview(filter) {
+                state.reviewFilter = filter;
+                $('btnFilterAll').classList.toggle('btn-primary', filter === 'all');
+                $('btnFilterWrong').classList.toggle('btn-primary', filter === 'wrong');
+                $('btnFilterCorrect').classList.toggle('btn-primary', filter === 'correct');
+
+                const letters = ['A', 'B', 'C', 'D'];
+                const items = state.questions
+                    .map((q, idx) => ({ q, idx, userAns: state.answers[idx] }))
+                    .filter(item => {
+                        const ok = item.userAns === item.q.correctIndex;
+                        if (filter === 'wrong') return !ok;
+                        if (filter === 'correct') return ok;
+                        return true;
+                    });
+
+                const list = $('reviewList');
+                if (items.length === 0) {
+                    list.innerHTML = `<div class="card"><p style="margin:0;text-align:center;">Không có câu hỏi nào trong mục lọc này.</p></div>`;
+                    return;
+                }
+
+                list.innerHTML = items.map(({ q, idx, userAns }) => {
+                    const ok = userAns === q.correctIndex;
+                    const badge = ok
+                        ? '<span class="pill pill-success">Đúng</span>'
+                        : `<span class="pill pill-danger">${userAns === undefined ? 'Chưa làm' : 'Sai'}</span>`;
+                    const userLine = (!ok && userAns !== undefined)
+                        ? `<div style="color:var(--danger);font-size:0.86rem;margin-bottom:0.25rem;"><strong>Bạn chọn:</strong> ${letters[userAns]}. ${escapeHtml(q.displayOpts[userAns].text)}</div>`
+                        : '';
+                    return `
+                        <div class="review-item ${ok ? 'is-correct' : 'is-wrong'}">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
+                                <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">Câu ${idx + 1}</span>
+                                ${badge}
+                            </div>
+                            <div style="font-weight:700;margin-bottom:0.55rem;">${escapeHtml(q.q)}</div>
+                            ${userLine}
+                            <div style="color:var(--success);font-size:0.86rem;margin-bottom:0.55rem;"><strong>Đáp án đúng:</strong> ${letters[q.correctIndex]}. ${escapeHtml(q.displayOpts[q.correctIndex].text)}</div>
+                            <div style="font-size:0.83rem;color:var(--text-muted);background:var(--surface-2);padding:0.65rem 0.85rem;border-radius:10px;"><strong>Giải thích:</strong> ${escapeHtml(q.exp)}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // =========================================================
+            // 8. HISTORY MODAL
+            // =========================================================
+            function openHistoryModal() {
+                const list = getHistory();
+                const container = $('historyList');
+                if (list.length === 0) {
+                    container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:1.5rem 0;">Bạn chưa có lịch sử làm bài nào.</p>';
+                } else {
+                    container.innerHTML = list.map(h => `
+                        <div style="padding:0.85rem;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+                            <div>
+                                <div style="font-weight:700;font-size:0.9rem;">${escapeHtml(h.topicTitle)}</div>
+                                <div style="font-size:0.74rem;color:var(--text-muted);">${escapeHtml(h.date)} • ${h.mode === 'practice' ? 'Luyện tập' : 'Thi thử'}</div>
+                            </div>
+                            <div style="text-align:right;">
+                                <div style="font-weight:900;color:${h.percent >= 70 ? 'var(--success)' : 'var(--warning)'};">${h.percent}%</div>
+                                <div style="font-size:0.74rem;color:var(--text-muted);">${h.correct}/${h.total}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                openModal('historyModal');
+            }
+
+            // =========================================================
+            // 9. AI GENERATOR & LAZY MAMMOTH.JS LOADER
+            // =========================================================
+            function selectAiMode(mode) {
+                state.aiMode = mode;
+                $('aiModeGenBtn').classList.toggle('active', mode === 'generate');
+                $('aiModeParseBtn').classList.toggle('active', mode === 'parse');
+                $('aiGenOptions').classList.toggle('hidden', mode !== 'generate');
+            }
+
+            function showAiError(msg) {
+                const box = $('aiErrorBox');
+                box.textContent = msg;
+                box.classList.remove('hidden');
+            }
+
+            function updateCharCount() {
+                $('charCountLabel').textContent = `${$('aiSourceText').value.length.toLocaleString('vi-VN')} ký tự`;
+            }
+
+            function loadMammothLazily() {
+                return new Promise((resolve, reject) => {
+                    if (window.mammoth && typeof window.mammoth.extractRawText === 'function') {
+                        resolve(window.mammoth);
+                        return;
+                    }
+                    const script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';
+                    script.async = true;
+                    script.onload = () => {
+                        if (window.mammoth) resolve(window.mammoth);
+                        else reject(new Error('mammoth unavailable'));
+                    };
+                    script.onerror = () => reject(new Error('Cannot load mammoth.js'));
+                    document.head.appendChild(script);
+                });
+            }
+
+            async function handleUploadedFile(file) {
+                $('aiErrorBox').classList.add('hidden');
+                const ext = (file.name.split('.').pop() || '').toLowerCase();
+                const nameEl = $('uploadedFileName');
+
+                try {
+                    let text = '';
+                    if (ext === 'docx') {
+                        try {
+                            const mammothLib = await loadMammothLazily();
+                            const buf = await file.arrayBuffer();
+                            const res = await mammothLib.extractRawText({ arrayBuffer: buf });
+                            text = res.value || '';
+                        } catch (libErr) {
+                            showAiError('Không thể tải thư viện đọc .docx (có thể do mất mạng hoặc bị chặn CDN). Vui lòng mở file Word, copy nội dung và dán vào ô bên dưới.');
+                            return;
+                        }
+                    } else if (ext === 'txt' || ext === 'md') {
+                        text = await file.text();
+                    } else {
+                        showAiError('Định dạng không hỗ trợ. Vui lòng chọn file .docx, .txt hoặc .md.');
+                        return;
+                    }
+
+                    if (!text.trim()) {
+                        showAiError('File không có nội dung văn bản để đọc.');
+                        return;
+                    }
+
+                    $('aiSourceText').value = text.trim();
+                    updateCharCount();
+                    nameEl.textContent = `✓ Đã đọc file: ${file.name}`;
+                    nameEl.classList.remove('hidden');
+
+                    if (!$('aiDeckTitle').value.trim()) {
+                        $('aiDeckTitle').value = file.name.replace(/\.[^/.]+$/, '');
+                    }
+                } catch (err) {
+                    showAiError('Không thể đọc file này. Vui lòng thử copy & dán văn bản trực tiếp vào ô bên dưới.');
+                }
+            }
+
+            async function fetchWithRetry(url, options, retries = 3) {
+                let delay = 1000;
+                for (let i = 0; i <= retries; i++) {
+                    const res = await fetch(url, options);
+                    if (res.ok) return res;
+                    if (i === retries) throw new Error(`HTTP ${res.status}`);
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+
+            async function processWithAI() {
+                $('aiErrorBox').classList.add('hidden');
+                const rawText = $('aiSourceText').value.trim();
+
+                if (rawText.length < 25) {
+                    showAiError('Vui lòng tải file hoặc dán nội dung tài liệu (tối thiểu 25 ký tự).');
+                    return;
+                }
+                if (rawText.length > 35000) {
+                    showAiError('Nội dung quá dài (hơn 35.000 ký tự). Vui lòng chia nhỏ theo từng chương.');
+                    return;
+                }
+
+                const title = $('aiDeckTitle').value.trim() ||
+                    (state.aiMode === 'generate' ? `Bộ đề AI (${new Date().toLocaleDateString('vi-VN')})` : `Đề bóc tách (${new Date().toLocaleDateString('vi-VN')})`);
+
+                const count = $('aiQuestionCount').value;
+                const diff = $('aiDifficulty').value;
+
+                const prompt = state.aiMode === 'generate'
+                    ? `Dựa trên tài liệu sau, hãy tạo đúng ${count} câu hỏi trắc nghiệm 4 đáp án (A, B, C, D) bằng tiếng Việt ở mức độ "${diff}". ans là chỉ số đáp án đúng (0, 1, 2 hoặc 3) và exp là giải thích ngắn gọn.\n\nTài liệu:\n${rawText}`
+                    : `Hãy bóc tách tất cả câu hỏi trắc nghiệm có trong văn bản sau thành mảng JSON chuẩn (4 đáp án, ans từ 0 đến 3, và exp giải thích ngắn gọn bằng tiếng Việt). Nếu không thấy đáp án đánh dấu, hãy chọn đáp án đúng nhất.\n\nVăn bản:\n${rawText}`;
+
+                const payload = {
+                    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseMimeType: 'application/json',
+                        responseSchema: {
+                            type: 'ARRAY',
+                            items: {
+                                type: 'OBJECT',
+                                properties: {
+                                    q: { type: 'STRING' },
+                                    opts: { type: 'ARRAY', items: { type: 'STRING' } },
+                                    ans: { type: 'INTEGER' },
+                                    exp: { type: 'STRING' }
+                                },
+                                propertyOrdering: ['q', 'opts', 'ans', 'exp']
+                            }
+                        }
+                    }
+                };
+
+                const apiKey = '';
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                $('aiLoadingBox').classList.remove('hidden');
+                $('btnAiSubmit').disabled = true;
+
+                try {
+                    const response = await fetchWithRetry(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await response.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error('Empty response');
+
+                    const parsed = JSON.parse(text);
+                    const deckId = 'custom_' + Date.now();
+                    const questions = (Array.isArray(parsed) ? parsed : [])
+                        .filter(item => item && item.q && Array.isArray(item.opts) && item.opts.length >= 2)
+                        .map(item => {
+                            const opts = item.opts.slice(0, 4).map(String);
+                            const ans = Math.max(0, Math.min(opts.length - 1, Number(item.ans) || 0));
+                            return {
+                                ch: deckId,
+                                q: String(item.q),
+                                opts,
+                                ans,
+                                exp: item.exp ? String(item.exp) : 'Không có giải thích chi tiết.'
+                            };
+                        });
+
+                    if (questions.length === 0) {
+                        throw new Error('No valid questions');
+                    }
+
+                    const newDeck = {
+                        id: deckId,
+                        title,
+                        createdAt: new Date().toLocaleString('vi-VN'),
+                        questions
+                    };
+                    const decks = getCustomDecks();
+                    decks.unshift(newDeck);
+                    saveCustomDecks(decks);
+
+                    closeModal('aiModal');
+                    renderCustomDecks();
+                    state.selectedTopic = deckId;
+                    state.count = 'all';
+                    state.mode = 'practice';
+                    startQuiz();
+                } catch (err) {
+                    showAiError('Không thể gọi Gemini AI lúc này (kiểm tra kết nối mạng hoặc thử giảm độ dài văn bản).');
+                } finally {
+                    $('aiLoadingBox').classList.add('hidden');
+                    $('btnAiSubmit').disabled = false;
+                }
+            }
+
+            // =========================================================
+            // 10. INITIALIZE & BIND ALL EVENT LISTENERS
+            // =========================================================
+            document.addEventListener('DOMContentLoaded', () => {
+                // Theme
+                let savedTheme = 'light';
+                try {
+                    savedTheme = localStorage.getItem(THEME_KEY) ||
+                        (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                } catch (err) {}
+                applyTheme(savedTheme);
+
+                // Render Home
+                renderTopics();
+                renderCustomDecks();
+                updateHomeStats();
+                selectCount(20);
+
+                // Navbar buttons
+                $('btnBrandHome').addEventListener('click', goHome);
+                $('btnThemeToggle').addEventListener('click', toggleTheme);
+                $('btnOpenHistory').addEventListener('click', openHistoryModal);
+                $('btnOpenAi').addEventListener('click', () => {
+                    $('aiErrorBox').classList.add('hidden');
+                    $('aiLoadingBox').classList.add('hidden');
+                    openModal('aiModal');
+                });
+                $('btnCreateMoreDeck').addEventListener('click', () => openModal('aiModal'));
+                $('btnStartAll').addEventListener('click', () => openConfigModal('all'));
+
+                // Close modal buttons & backdrop clicks
+                document.querySelectorAll('[data-close]').forEach(btn => {
+                    btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+                });
+                document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+                    backdrop.addEventListener('click', e => {
+                        if (e.target === backdrop) backdrop.classList.add('hidden');
+                    });
+                });
+
+                // Config modal
+                $('modePracticeBtn').addEventListener('click', () => selectMode('practice'));
+                $('modeExamBtn').addEventListener('click', () => selectMode('exam'));
+                document.querySelectorAll('.count-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const val = btn.getAttribute('data-count');
+                        selectCount(val === 'all' ? 'all' : Number(val));
+                    });
+                });
+                $('btnConfirmStartQuiz').addEventListener('click', startQuiz);
+
+                // Quiz controls
+                $('btnExitQuiz').addEventListener('click', () => {
+                    showConfirm('Thoát bài làm?', 'Tiến độ hiện tại sẽ không được lưu. Bạn muốn quay về trang chủ?', goHome);
+                });
+                $('btnTopSubmit').addEventListener('click', confirmSubmitQuiz);
+                $('btnFlagQuestion').addEventListener('click', () => {
+                    state.flagged[state.currentIndex] = !state.flagged[state.currentIndex];
+                    renderQuestion();
+                    renderNavigator();
+                });
+                $('btnPrevQuestion').addEventListener('click', () => {
+                    if (state.currentIndex > 0) {
+                        state.currentIndex -= 1;
+                        renderQuestion();
+                        renderNavigator();
+                    }
+                });
+                $('btnNextQuestion').addEventListener('click', () => {
+                    if (state.currentIndex === state.questions.length - 1) {
+                        confirmSubmitQuiz();
+                    } else {
+                        state.currentIndex += 1;
+                        renderQuestion();
+                        renderNavigator();
+                    }
+                });
+
+                // Results controls
+                $('btnRetryQuiz').addEventListener('click', startQuiz);
+                $('btnResultHome').addEventListener('click', goHome);
+                $('btnFilterAll').addEventListener('click', () => renderReview('all'));
+                $('btnFilterWrong').addEventListener('click', () => renderReview('wrong'));
+                $('btnFilterCorrect').addEventListener('click', () => renderReview('correct'));
+
+                // History & Confirm
+                $('btnClearHistory').addEventListener('click', () => {
+                    try { localStorage.removeItem(HISTORY_KEY); } catch (err) {}
+                    openHistoryModal();
+                    renderTopics();
+                    updateHomeStats();
+                });
+                $('btnConfirmOk').addEventListener('click', () => {
+                    closeModal('confirmModal');
+                    if (typeof state.confirmCallback === 'function') {
+                        const fn = state.confirmCallback;
+                        state.confirmCallback = null;
+                        fn();
+                    }
+                });
+
+                // AI Modal
+                $('aiModeGenBtn').addEventListener('click', () => selectAiMode('generate'));
+                $('aiModeParseBtn').addEventListener('click', () => selectAiMode('parse'));
+                $('aiSourceText').addEventListener('input', updateCharCount);
+                $('btnAiSubmit').addEventListener('click', processWithAI);
+
+                const dz = $('dropzone');
+                const fileInput = $('fileInput');
+                dz.addEventListener('click', () => fileInput.click());
+                fileInput.addEventListener('change', e => {
+                    const file = e.target.files && e.target.files[0];
+                    if (file) handleUploadedFile(file);
+                });
+                ['dragenter', 'dragover'].forEach(ev => {
+                    dz.addEventListener(ev, e => {
+                        e.preventDefault();
+                        dz.classList.add('dragover');
+                    });
+                });
+                ['dragleave', 'drop'].forEach(ev => {
+                    dz.addEventListener(ev, e => {
+                        e.preventDefault();
+                        dz.classList.remove('dragover');
+                    });
+                });
+                dz.addEventListener('drop', e => {
+                    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                    if (file) handleUploadedFile(file);
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
